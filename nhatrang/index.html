@@ -1178,7 +1178,6 @@
           <h2>여행 일정</h2>
         </div>
         <div class="schedule-tools">
-          <button type="button" class="tool-btn" id="btn-share-url">수정본 링크 복사</button>
           <button type="button" class="tool-btn is-danger" id="btn-reset-schedule" style="display:none;">기본 일정 복원</button>
         </div>
       </div>
@@ -1718,7 +1717,6 @@
       const dayBlocks = document.querySelectorAll('.day-block[data-day]');
       const editBtns = document.querySelectorAll('.js-edit-toggle');
       const resetBtn = document.getElementById('btn-reset-schedule');
-      const shareBtn = document.getElementById('btn-share-url');
       const pickBanner = document.getElementById('map-pick-banner');
       const cancelPickBtn = document.getElementById('btn-cancel-pick');
 
@@ -1957,37 +1955,7 @@
           .replace(/"/g, '&quot;');
       }
 
-      function encodePlan(data) {
-        const json = JSON.stringify(data);
-        const bytes = new TextEncoder().encode(json);
-        let bin = '';
-        bytes.forEach(b => { bin += String.fromCharCode(b); });
-        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-      }
-
-      function decodePlan(encoded) {
-        try {
-          let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
-          while (b64.length % 4) b64 += '=';
-          const bin = atob(b64);
-          const bytes = new Uint8Array(bin.length);
-          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-          const parsed = JSON.parse(new TextDecoder().decode(bytes));
-          if (parsed && parsed[1] && parsed[2] && parsed[3] && parsed[4]) return parsed;
-        } catch (e) {}
-        return null;
-      }
-
       function loadSchedule() {
-        const hash = window.location.hash || '';
-        const m = hash.match(/plan=([A-Za-z0-9_-]+)/);
-        if (m) {
-          const fromHash = decodePlan(m[1]);
-          if (fromHash) {
-            try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(fromHash)); } catch (e) {}
-            return fromHash;
-          }
-        }
         try {
           const saved = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || 'null');
           if (saved && saved[1] && saved[2] && saved[3] && saved[4]) return saved;
@@ -2494,27 +2462,9 @@
         if (!confirm('수정한 일정을 모두 지우고 처음 일정으로 되돌릴까요?')) return;
         schedule = clone(DEFAULT_SCHEDULE);
         try { localStorage.removeItem(SCHEDULE_KEY); } catch (e) {}
-        if (window.location.hash.includes('plan=')) {
-          history.replaceState(null, '', window.location.pathname + window.location.search);
-        }
         [1, 2, 3, 4].forEach(renderTimelineDay);
         renderMapDay(activeDay);
         updateToolsUI();
-      });
-
-      shareBtn.addEventListener('click', async () => {
-        const base = window.location.origin === 'null'
-          ? window.location.href.split('#')[0]
-          : (window.location.origin + window.location.pathname + window.location.search);
-        const url = isModified() ? `${base}#plan=${encodePlan(schedule)}` : base;
-        try {
-          await navigator.clipboard.writeText(url);
-          const orig = shareBtn.textContent;
-          shareBtn.textContent = '링크 복사됨 ✓';
-          setTimeout(() => { shareBtn.textContent = orig; }, 1800);
-        } catch (e) {
-          window.prompt('아래 링크를 복사해 공유하세요:', url);
-        }
       });
 
       initAddForms();
