@@ -8,6 +8,8 @@
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore-compat.js"></script>
   <style>
     :root {
       --bg: #faf8f4;
@@ -109,6 +111,40 @@
     .nav-links a:hover {
       color: var(--accent);
       border-bottom-color: var(--accent);
+    }
+
+    .sync-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-light);
+      white-space: nowrap;
+    }
+
+    .sync-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c7c0b4;
+      flex-shrink: 0;
+    }
+
+    .sync-badge.is-online {
+      color: var(--accent);
+    }
+
+    .sync-badge.is-online .sync-dot {
+      background: #1f8a5b;
+    }
+
+    .sync-badge.is-offline {
+      color: var(--warm);
+    }
+
+    .sync-badge.is-offline .sync-dot {
+      background: var(--warm);
     }
 
     /* Sections */
@@ -1265,7 +1301,7 @@
     }
 
     @media print {
-      .nav-bar, .t-chips, .day-tabs-bar, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-item-actions, .js-edit-toggle, .pack-del-btn, .pack-add-form, .btn-reset { display: none !important; }
+      .nav-bar, .t-chips, .day-tabs-bar, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-item-actions, .js-edit-toggle, .pack-del-btn, .pack-add-form, .btn-reset, .sync-badge { display: none !important; }
       .day-block { display: block !important; }
       .place-panel { display: block !important; margin-bottom: 28px; }
       .print-only-title { display: block; font-size: 17px; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
@@ -1290,6 +1326,7 @@
         <a href="#places">가봐야 할 곳</a>
         <a href="#packing">짐 체크리스트</a>
       </div>
+      <span class="sync-badge" id="sync-badge" title="가족 실시간 동기화 상태"><span class="sync-dot"></span><span id="sync-text">동기화 연결 중…</span></span>
     </div>
   </nav>
 
@@ -1929,6 +1966,70 @@
   </footer>
 
   <script>
+    /* Firebase Firestore Real-time Sync (shared across all family members) */
+    const TripSync = (function initTripSync() {
+      const badgeEl = document.getElementById('sync-badge');
+      const textEl = document.getElementById('sync-text');
+      const handlers = { schedule: null, packingCats: null, checkedMap: null };
+      let tripDoc = null;
+
+      function setStatus(mode, label) {
+        if (!badgeEl || !textEl) return;
+        badgeEl.classList.toggle('is-online', mode === 'online');
+        badgeEl.classList.toggle('is-offline', mode === 'offline');
+        textEl.textContent = label;
+      }
+
+      try {
+        if (typeof firebase !== 'undefined' && firebase.initializeApp && firebase.firestore) {
+          firebase.initializeApp({
+            projectId: 'nhatrang-trip-202612',
+            appId: '1:228404344921:web:d7c989e2f8ffc9144bd948',
+            storageBucket: 'nhatrang-trip-202612.firebasestorage.app',
+            apiKey: 'AIzaSyBtvjUFoWzu-QPOqdMTLxUGQCeGFA2EfQw',
+            authDomain: 'nhatrang-trip-202612.firebaseapp.com',
+            messagingSenderId: '228404344921'
+          });
+          const db = firebase.firestore();
+          tripDoc = db.collection('trips').doc('nhatrang2026');
+
+          tripDoc.onSnapshot(
+            snap => {
+              setStatus('online', '실시간 공유');
+              if (!snap.exists) return;
+              const data = snap.data() || {};
+              if (data.scheduleJson && handlers.schedule) {
+                try { handlers.schedule(JSON.parse(data.scheduleJson)); } catch (e) {}
+              }
+              if (data.packingCatsJson && handlers.packingCats) {
+                try { handlers.packingCats(JSON.parse(data.packingCatsJson)); } catch (e) {}
+              }
+              if (data.checkedMapJson && handlers.checkedMap) {
+                try { handlers.checkedMap(JSON.parse(data.checkedMapJson)); } catch (e) {}
+              }
+            },
+            () => {
+              setStatus('offline', '오프라인(로컬)');
+            }
+          );
+        } else {
+          setStatus('offline', '오프라인(로컬)');
+        }
+      } catch (e) {
+        setStatus('offline', '오프라인(로컬)');
+      }
+
+      return {
+        on(key, fn) { handlers[key] = fn; },
+        push(patch) {
+          if (!tripDoc) return;
+          tripDoc.set({ ...patch, updatedAt: Date.now() }, { merge: true })
+            .then(() => setStatus('online', '실시간 공유'))
+            .catch(() => setStatus('offline', '오프라인(로컬)'));
+        }
+      };
+    })();
+
     const STORAGE_KEY = 'nhatrang_family_checklist_v3';
     const PACKING_ITEMS_KEY = 'nhatrang_family_packing_items_v2';
     const DEFAULT_PACKING = [
@@ -2000,16 +2101,20 @@
 
     let packingCats = loadPackingCats();
 
-    function savePackingCats() {
-      try { localStorage.setItem(PACKING_ITEMS_KEY, JSON.stringify(packingCats)); } catch (e) {}
+    function savePackingCats(syncRemote) {
+      const json = JSON.stringify(packingCats);
+      try { localStorage.setItem(PACKING_ITEMS_KEY, json); } catch (e) {}
+      if (syncRemote !== false) TripSync.push({ packingCatsJson: json });
     }
 
     function loadCheckedMap() {
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { return {}; }
     }
 
-    function saveCheckedMap(map) {
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(map)); } catch (e) {}
+    function saveCheckedMap(map, syncRemote) {
+      const json = JSON.stringify(map);
+      try { localStorage.setItem(STORAGE_KEY, json); } catch (e) {}
+      if (syncRemote !== false) TripSync.push({ checkedMapJson: json });
     }
 
     function updatePackingProgress() {
@@ -2124,6 +2229,7 @@
 
     function resetChecklist() {
       localStorage.removeItem(STORAGE_KEY);
+      TripSync.push({ checkedMapJson: '{}' });
       renderPacking();
     }
 
@@ -2131,6 +2237,22 @@
       if (!confirm('추가·삭제한 짐 항목을 처음 기본 목록으로 되돌릴까요?')) return;
       packingCats = JSON.parse(JSON.stringify(DEFAULT_PACKING));
       localStorage.removeItem(PACKING_ITEMS_KEY);
+      TripSync.push({ packingCatsJson: JSON.stringify(packingCats) });
+      renderPacking();
+    });
+
+    TripSync.on('packingCats', remoteCats => {
+      if (!Array.isArray(remoteCats) || remoteCats.length !== DEFAULT_PACKING.length) return;
+      if (JSON.stringify(remoteCats) === JSON.stringify(packingCats)) return;
+      packingCats = remoteCats;
+      savePackingCats(false);
+      renderPacking();
+    });
+
+    TripSync.on('checkedMap', remoteMap => {
+      if (!remoteMap || typeof remoteMap !== 'object') return;
+      if (JSON.stringify(remoteMap) === JSON.stringify(loadCheckedMap())) return;
+      saveCheckedMap(remoteMap, false);
       renderPacking();
     });
 
@@ -2424,8 +2546,10 @@
         return JSON.stringify(schedule) !== JSON.stringify(DEFAULT_SCHEDULE);
       }
 
-      function saveSchedule() {
-        try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch (e) {}
+      function saveSchedule(syncRemote) {
+        const json = JSON.stringify(schedule);
+        try { localStorage.setItem(SCHEDULE_KEY, json); } catch (e) {}
+        if (syncRemote !== false) TripSync.push({ scheduleJson: json });
         updateToolsUI();
       }
 
@@ -3082,9 +3206,19 @@
         if (!confirm('수정한 일정을 모두 지우고 처음 일정으로 되돌릴까요?')) return;
         schedule = clone(DEFAULT_SCHEDULE);
         try { localStorage.removeItem(SCHEDULE_KEY); } catch (e) {}
+        TripSync.push({ scheduleJson: JSON.stringify(schedule) });
         [1, 2, 3, 4].forEach(renderTimelineDay);
         renderMapDay(activeDay);
         updateToolsUI();
+      });
+
+      TripSync.on('schedule', remoteSchedule => {
+        if (!remoteSchedule || !remoteSchedule[1] || !remoteSchedule[2] || !remoteSchedule[3] || !remoteSchedule[4]) return;
+        if (JSON.stringify(remoteSchedule) === JSON.stringify(schedule)) return;
+        schedule = remoteSchedule;
+        saveSchedule(false);
+        [1, 2, 3, 4].forEach(renderTimelineDay);
+        renderMapDay(activeDay);
       });
 
       initAddForms();
