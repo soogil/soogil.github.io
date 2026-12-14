@@ -1044,6 +1044,17 @@
       padding: 28px 30px;
     }
 
+    .baggage-note {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--warm);
+      background: var(--warm-soft);
+      border: 1px solid #ead8c8;
+      padding: 5px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
     .check-toolbar {
       display: flex;
       align-items: center;
@@ -1938,9 +1949,12 @@
 
     <!-- 03. 짐 체크리스트 -->
     <section id="packing">
-      <div class="sec-head">
-        <span class="sec-num">03 / PACKING CHECKLIST</span>
-        <h2>짐 싸기 체크리스트</h2>
+      <div class="sec-head-row">
+        <div class="sec-head">
+          <span class="sec-num">03 / PACKING CHECKLIST</span>
+          <h2>짐 싸기 체크리스트</h2>
+        </div>
+        <span class="baggage-note">가는 편 기내 7kg(위탁 X) · 오는 편 위탁 23kg + 기내 10kg</span>
       </div>
 
       <div class="check-panel">
@@ -2028,18 +2042,17 @@
     })();
 
     const STORAGE_KEY = 'nhatrang_family_checklist_v3';
-    const PACKING_ITEMS_KEY = 'nhatrang_family_packing_items_v3';
+    const PACKING_ITEMS_KEY = 'nhatrang_family_packing_items_v4';
     const DEFAULT_PACKING = [
       {
         id: 'docs',
-        title: '서류 · 결제 · 수하물 규정',
+        title: '서류 · 결제 수단',
         items: [
           { id: 'p1', html: '여권 (유효기간 6개월 이상 확인)' },
           { id: 'p2', html: '전자항공권 · 숙소/투어 바우처 (모바일 오프라인 저장)' },
           { id: 'p3', html: '부부 여행자 보험 가입 확인' },
           { id: 'p4', html: '트래블월렛/트래블로그 카드 + 비상 현금 (5만원권/달러 신권)' },
           { id: 'p5', html: '그랩(Grab) 앱 설치 및 결제 카드 미리 등록' },
-          { id: 'p6', html: '<strong>[가는 편] 기내+개인물품 1인 7kg 이하</strong> 계량 확인 (위탁 X)' },
           { id: 'p7', html: '<strong>접이식 보조가방</strong> (귀국편 위탁 1인 23kg 쇼핑 짐용)' }
         ]
       },
