@@ -2257,7 +2257,7 @@
 
     /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
     (function initScheduleAndMap() {
-      const SCHEDULE_KEY = 'nhatrang_family_schedule_v4';
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v5';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
@@ -2349,13 +2349,19 @@
             ]
           },
           {
-            id: 'd1-3', time: '14:00',
-            title: '체크인 휴식 및 해변 티타임 (루이지애나 브루하우스)',
-            descHtml: '방 배정 후 잠시 쉬고, 호텔 남쪽 해변 산책로를 따라 걸어 <strong>루이지애나 브루하우스</strong>에서 바다 보며 망고 스무디·커피.',
+            id: 'd1-3', time: '13:15',
+            title: '해변 산책 & 티타임 (루이지애나 브루하우스)',
+            descHtml: '체크인(15:00) 전까지 호텔 남쪽 해변 산책로를 따라 걸어 <strong>루이지애나 브루하우스</strong>에서 바다 보며 망고 스무디·커피.',
             move: '숙소에서 해변 도보 3분',
             stops: [
               { name: '루이지애나 브루하우스', coords: [12.2313, 109.1987], q: 'Louisiane+Brewhouse+Nha+Trang', focus: true, chipLabel: '루이지애나 지도 ↗' }
             ]
+          },
+          {
+            id: 'd1-3b', time: '15:00',
+            title: '빈펄 비치프런트 체크인 & 객실 휴식',
+            descHtml: '공식 체크인(15:00) 후 방 배정받아 짐 풀고 잠시 휴식·수영장 이용.',
+            move: '', stops: []
           },
           {
             id: 'd1-4', time: '18:30',
