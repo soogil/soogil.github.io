@@ -111,24 +111,6 @@
       border-bottom-color: var(--accent);
     }
 
-    .btn-print {
-      border: 1px solid var(--line);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: inherit;
-      font-size: 13px;
-      font-weight: 600;
-      padding: 6px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: background 0.15s;
-    }
-
-    .btn-print:hover {
-      background: var(--surface-muted);
-    }
-
     /* Sections */
     main {
       padding: 20px 0 80px;
@@ -1151,7 +1133,6 @@
       .day-block, .check-panel { padding: 22px 18px; }
       .timeline li { grid-template-columns: 1fr; gap: 4px; }
       .tip-row { grid-template-columns: 1fr; gap: 6px; }
-      .btn-print { display: none; }
       .route-canvas { height: 280px; }
       .route-map-top { padding: 12px 14px; }
       .route-stops { padding: 10px 14px; }
@@ -1184,7 +1165,6 @@
         <a href="#places">가봐야 할 곳</a>
         <a href="#packing">짐 체크리스트</a>
       </div>
-      <button class="btn-print" onclick="window.print()">PDF 저장 / 인쇄</button>
     </div>
   </nav>
 
@@ -2056,7 +2036,7 @@
 
       if (hasLeaflet) {
         map = L.map(mapEl, { scrollWheelZoom: true });
-        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
           attribution: 'Tiles &copy; Esri',
           maxZoom: 18
         }).addTo(map);
