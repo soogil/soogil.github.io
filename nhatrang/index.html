@@ -2257,7 +2257,7 @@
 
     /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
     (function initScheduleAndMap() {
-      const SCHEDULE_KEY = 'nhatrang_family_schedule_v3';
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v4';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
@@ -2324,9 +2324,15 @@
       const DEFAULT_SCHEDULE = {
         1: [
           {
-            id: 'd1-1', time: '11:30',
-            title: '깜라인 공항(CXR) 도착 후 숙소 이동',
-            descHtml: '입국 수속 후 7인승 이상 그랩 또는 사전 예약 차량으로 시내 빈펄 비치프런트로 이동.',
+            id: 'd1-0', time: '07:00',
+            title: '인천공항 T1 출발 (비엣젯항공 VJ837)',
+            descHtml: '<strong>기내 휴대+개인물품 합산 1인 7kg 이하</strong>(위탁 수하물 불포함) 확인 후 탑승. 현지시간 <strong>10:10 깜라인 공항 T2 도착</strong>.',
+            move: '비행 약 5시간 10분 (시차 -2시간)', stops: []
+          },
+          {
+            id: 'd1-1', time: '10:10',
+            title: '깜라인 공항(CXR T2) 도착 후 숙소 이동',
+            descHtml: '입국 수속 후 7인승 이상 그랩 또는 사전 예약 차량으로 시내 빈펄 비치프런트로 이동 (약 11:20 도착·짐 보관).',
             move: '남→북 해안도로 · 차량 약 45~50분',
             stops: [
               { kind: 'airport', name: '깜라인 공항(CXR)', coords: [11.9980, 109.2190], q: 'Cam+Ranh+International+Airport', focus: false, dashedAfter: true },
@@ -2334,7 +2340,7 @@
             ]
           },
           {
-            id: 'd1-2', time: '12:45',
+            id: 'd1-2', time: '11:45',
             title: '호텔 짐 보관 후 첫 점심 (안토이 2호점)',
             descHtml: '체크인 전까지 짐을 맡기고, 숙소 바로 뒤편 <strong>안토이 2호점(64C Nguyễn Thị Minh Khai)</strong>에서 쌀국수·반쎄오·분짜로 식사.',
             move: '숙소에서 도보 4~5분',
@@ -2343,7 +2349,7 @@
             ]
           },
           {
-            id: 'd1-3', time: '14:30',
+            id: 'd1-3', time: '14:00',
             title: '체크인 휴식 및 해변 티타임 (루이지애나 브루하우스)',
             descHtml: '방 배정 후 잠시 쉬고, 호텔 남쪽 해변 산책로를 따라 걸어 <strong>루이지애나 브루하우스</strong>에서 바다 보며 망고 스무디·커피.',
             move: '숙소에서 해변 도보 3분',
@@ -2500,16 +2506,16 @@
             ]
           },
           {
-            id: 'd4-4', time: '16:30',
+            id: 'd4-4', time: '15:30',
             title: '마무리 마사지 (90~120분) + 샤워',
             descHtml: '<strong>짐 보관·샤워·공항 드랍 패키지</strong>가 있는 시내 마사지샵을 예약해 두시면 비행 전 개운하게 씻고 바로 공항으로 갈 수 있습니다.',
             move: '', stops: []
           },
           {
-            id: 'd4-5', time: '19:30',
-            title: '깜라인 공항(CXR) 이동 및 출국',
-            descHtml: '시내에서 남쪽 공항까지 차로 45~50분(국제선 출발 2시간 30분~3시간 전 도착 권장). <strong>12.22(화) 새벽 한국 도착</strong>.',
-            move: '',
+            id: 'd4-5', time: '18:10',
+            title: '깜라인 공항(CXR T2) 이동 및 출국 (VN440)',
+            descHtml: '<strong>21:45 베트남항공 VN440 출발</strong>(위탁 1인 23kg + 기내 10kg 포함). 시내에서 공항까지 차로 45~50분 소요되며, <strong>12.22(화) 04:25 인천공항 T1 도착</strong>.',
+            move: '공항 출발 2시간 30분~3시간 전 도착 권장',
             stops: [
               { kind: 'airport', name: '깜라인 공항(CXR)', coords: [11.9980, 109.2190], q: 'Cam+Ranh+International+Airport', focus: false, dashedBefore: true, chipLabel: '깜라인 공항 지도 ↗' }
             ]
