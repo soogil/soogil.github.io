@@ -267,8 +267,36 @@
       gap: 10px;
     }
 
-    .t-del-btn {
+    .t-item-actions {
       display: none;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    #schedule.is-editing .t-item-actions {
+      display: inline-flex;
+    }
+
+    .t-edit-btn {
+      appearance: none;
+      border: 1px solid rgba(29, 78, 79, 0.25);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .t-edit-btn:hover {
+      background: #dfecea;
+    }
+
+    .t-del-btn {
       appearance: none;
       border: 1px solid #e7caca;
       background: #fdf5f5;
@@ -279,7 +307,6 @@
       padding: 2px 8px;
       border-radius: 6px;
       cursor: pointer;
-      flex-shrink: 0;
       transition: background-color 0.15s ease;
     }
 
@@ -287,8 +314,15 @@
       background: #fae3e3;
     }
 
-    #schedule.is-editing .t-del-btn {
-      display: inline-block;
+    .timeline li.is-editing-row {
+      display: block;
+    }
+
+    .t-inline-edit {
+      padding: 14px 16px;
+      background: #fcfbf8;
+      border: 1px solid var(--accent);
+      border-radius: 8px;
     }
 
     .timeline-empty {
@@ -1140,7 +1174,7 @@
     }
 
     @media print {
-      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-del-btn, .js-edit-toggle { display: none !important; }
+      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-item-actions, .js-edit-toggle { display: none !important; }
       .day-block { display: block !important; }
       .place-panel { display: block !important; margin-bottom: 28px; }
       .print-only-title { display: block; font-size: 17px; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
@@ -1966,8 +2000,15 @@
       let schedule = loadSchedule();
       let activeDay = 1;
       let isEditing = false;
+      let editingItemId = null;
       let pickCallback = null;
       let pickPreviewMarker = null;
+
+      function stripHtml(html) {
+        const div = document.createElement('div');
+        div.innerHTML = html || '';
+        return div.textContent || div.innerText || '';
+      }
 
       function isModified() {
         return JSON.stringify(schedule) !== JSON.stringify(DEFAULT_SCHEDULE);
@@ -2206,6 +2247,152 @@
 
         items.forEach(item => {
           const li = document.createElement('li');
+
+          if (editingItemId === item.id) {
+            li.className = 'is-editing-row';
+            const plainDesc = stripHtml(item.descHtml);
+            let editedStops = clone(item.stops || []);
+            const currentStopNames = editedStops.map(s => s.name).filter(Boolean);
+
+            li.innerHTML =
+              `<form class="t-inline-edit">` +
+                `<div class="add-field">` +
+                  `<label>장소 변경 (선택 · 추천 장소에서 고르면 지도 핀 교체)</label>` +
+                  `<select class="e-preset">${buildCatalogOptionsHtml('기존 위치 유지 (변경 시 선택…)')}</select>` +
+                `</div>` +
+                `<div class="add-grid">` +
+                  `<div class="add-field">` +
+                    `<label>시간</label>` +
+                    `<input type="time" class="e-time" value="${escHtml(/^\d{2}:\d{2}$/.test(item.time || '') ? item.time : '12:00')}" />` +
+                  `</div>` +
+                  `<div class="add-field">` +
+                    `<label>일정 제목 *</label>` +
+                    `<input type="text" class="e-title" value="${escHtml(item.title)}" required />` +
+                  `</div>` +
+                `</div>` +
+                `<div class="add-field">` +
+                  `<label>메모 / 설명</label>` +
+                  `<input type="text" class="e-desc" value="${escHtml(plainDesc)}" />` +
+                `</div>` +
+                `<div class="add-field">` +
+                  `<label>이동 메모</label>` +
+                  `<input type="text" class="e-move" value="${escHtml(item.move || '')}" />` +
+                `</div>` +
+                `<div class="add-loc-row">` +
+                  `<span class="add-loc-status e-loc-status"></span>` +
+                  `<div class="add-loc-btns">` +
+                    `<button type="button" class="route-reset-btn e-pick">지도에서 위치 찍기</button>` +
+                    `<button type="button" class="route-reset-btn e-clear-loc">위치 지우기</button>` +
+                  `</div>` +
+                `</div>` +
+                `<div class="add-actions">` +
+                  `<button type="button" class="tool-btn e-cancel">취소</button>` +
+                  `<button type="submit" class="btn-primary">저장</button>` +
+                `</div>` +
+              `</form>`;
+
+            const form = li.querySelector('.t-inline-edit');
+            const presetEl = form.querySelector('.e-preset');
+            const timeEl = form.querySelector('.e-time');
+            const titleEl = form.querySelector('.e-title');
+            const descEl = form.querySelector('.e-desc');
+            const moveEl = form.querySelector('.e-move');
+            const locStatusEl = form.querySelector('.e-loc-status');
+            const pickBtn = form.querySelector('.e-pick');
+            const clearLocBtn = form.querySelector('.e-clear-loc');
+            const cancelBtn = form.querySelector('.e-cancel');
+
+            function updateEditLocUI() {
+              const names = editedStops.map(s => s.name).filter(Boolean);
+              if (editedStops.length) {
+                locStatusEl.textContent = `✓ 지도 위치 연결됨 (${names.join(', ')})`;
+                locStatusEl.classList.add('has-loc');
+                clearLocBtn.style.display = 'inline-block';
+              } else {
+                locStatusEl.textContent = '지도 위치 미지정 (지도 핀 없음)';
+                locStatusEl.classList.remove('has-loc');
+                clearLocBtn.style.display = 'none';
+              }
+            }
+
+            updateEditLocUI();
+
+            presetEl.addEventListener('change', () => {
+              if (presetEl.value === '') return;
+              const p = PLACE_CATALOG[Number(presetEl.value)];
+              if (!p) return;
+              const shortName = p.name.replace(/\s*\([^)]*\)\s*/g, '').trim() || p.name;
+              editedStops = [{
+                name: shortName,
+                coords: p.coords,
+                q: p.q,
+                focus: true,
+                chipLabel: `${shortName} 지도 ↗`
+              }];
+              if (!moveEl.value) moveEl.value = p.move || '';
+              updateEditLocUI();
+            });
+
+            pickBtn.addEventListener('click', () => {
+              startMapPick(coords => {
+                const name = titleEl.value.trim() || '사용자 지정 위치';
+                editedStops = [{
+                  name,
+                  coords,
+                  q: `${coords[0]},${coords[1]}`,
+                  focus: true,
+                  chipLabel: `${name} 지도 ↗`
+                }];
+                presetEl.value = '';
+                updateEditLocUI();
+                form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              });
+            });
+
+            clearLocBtn.addEventListener('click', () => {
+              editedStops = [];
+              presetEl.value = '';
+              updateEditLocUI();
+            });
+
+            cancelBtn.addEventListener('click', () => {
+              stopMapPick();
+              editingItemId = null;
+              renderTimelineDay(dayNum);
+            });
+
+            form.addEventListener('submit', e => {
+              e.preventDefault();
+              const newTitle = titleEl.value.trim();
+              if (!newTitle) return;
+              const newTime = timeEl.value.trim() || item.time || '12:00';
+              const newDescPlain = descEl.value.trim();
+              const newDescHtml = newDescPlain === plainDesc ? item.descHtml : (newDescPlain ? escHtml(newDescPlain) : '');
+              const newMove = moveEl.value.trim();
+
+              schedule[dayNum] = sortByTime((schedule[dayNum] || []).map(it => {
+                if (it.id !== item.id) return it;
+                return {
+                  ...it,
+                  time: newTime,
+                  title: newTitle,
+                  descHtml: newDescHtml,
+                  move: newMove,
+                  stops: editedStops
+                };
+              }));
+
+              stopMapPick();
+              editingItemId = null;
+              saveSchedule();
+              renderTimelineDay(dayNum);
+              if (activeDay === dayNum) renderMapDay(dayNum);
+            });
+
+            ul.appendChild(li);
+            return;
+          }
+
           const chips = (item.stops || []).filter(s => s.chipLabel);
           const hasFoot = Boolean(item.move || chips.length);
 
@@ -2223,13 +2410,23 @@
             `<div>` +
               `<div class="t-head-row">` +
                 `<div class="t-title">${escHtml(item.title)}</div>` +
-                `<button type="button" class="t-del-btn" data-del-id="${escHtml(item.id)}">삭제</button>` +
+                `<div class="t-item-actions">` +
+                  `<button type="button" class="t-edit-btn">수정</button>` +
+                  `<button type="button" class="t-del-btn">삭제</button>` +
+                `</div>` +
               `</div>` +
               (item.descHtml ? `<div class="t-desc">${item.descHtml}</div>` : '') +
               footHtml +
             `</div>`;
 
+          li.querySelector('.t-edit-btn').addEventListener('click', () => {
+            stopMapPick();
+            editingItemId = item.id;
+            renderTimelineDay(dayNum);
+          });
+
           li.querySelector('.t-del-btn').addEventListener('click', () => {
+            if (editingItemId === item.id) editingItemId = null;
             schedule[dayNum] = (schedule[dayNum] || []).filter(it => it.id !== item.id);
             saveSchedule();
             renderTimelineDay(dayNum);
@@ -2240,13 +2437,13 @@
         });
       }
 
-      function buildCatalogOptionsHtml() {
+      function buildCatalogOptionsHtml(placeholder) {
         const groups = {};
         PLACE_CATALOG.forEach((p, idx) => {
           if (!groups[p.group]) groups[p.group] = [];
           groups[p.group].push({ ...p, idx });
         });
-        let html = '<option value="">직접 입력하거나 아래 추천 장소에서 선택…</option>';
+        let html = `<option value="">${escHtml(placeholder || '직접 입력하거나 아래 추천 장소에서 선택…')}</option>`;
         Object.keys(groups).forEach(g => {
           html += `<optgroup label="${escHtml(g)}">`;
           groups[g].forEach(p => {
@@ -2428,6 +2625,10 @@
       function selectDay(dayNum) {
         activeDay = dayNum;
         stopMapPick();
+        if (editingItemId) {
+          editingItemId = null;
+          [1, 2, 3, 4].forEach(renderTimelineDay);
+        }
 
         tabBtns.forEach(btn => {
           const isCurrent = Number(btn.dataset.day) === dayNum;
@@ -2454,6 +2655,11 @@
       editBtns.forEach(btn => {
         btn.addEventListener('click', () => {
           isEditing = !isEditing;
+          if (!isEditing && editingItemId) {
+            stopMapPick();
+            editingItemId = null;
+            [1, 2, 3, 4].forEach(renderTimelineDay);
+          }
           updateToolsUI();
         });
       });
