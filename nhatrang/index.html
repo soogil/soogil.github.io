@@ -1250,6 +1250,37 @@
       color: var(--ink-light);
     }
 
+    .footer-sync {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      margin-left: 6px;
+      font-weight: 600;
+    }
+
+    .footer-sync-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #c7c0b4;
+    }
+
+    .footer-sync.is-online {
+      color: var(--accent);
+    }
+
+    .footer-sync.is-online .footer-sync-dot {
+      background: #1f8a5b;
+    }
+
+    .footer-sync.is-offline {
+      color: var(--warm);
+    }
+
+    .footer-sync.is-offline .footer-sync-dot {
+      background: var(--warm);
+    }
+
     @media (max-width: 720px) {
       .wrap { padding: 0 18px; }
       .nav-inner { padding: 10px 18px; }
@@ -1927,14 +1958,26 @@
   </main>
 
   <footer>
-    <div class="wrap">나트랑 · 판랑 가족여행 안내서 (2026.12.18 – 12.22)</div>
+    <div class="wrap">
+      나트랑 · 판랑 가족여행 안내서 (2026.12.18 – 12.22) ·
+      <span class="footer-sync" id="sync-badge"><span class="footer-sync-dot"></span><span id="sync-text">연결 중…</span></span>
+    </div>
   </footer>
 
   <script>
     /* Firebase Firestore Real-time Sync (shared across all family members) */
     const TripSync = (function initTripSync() {
+      const badgeEl = document.getElementById('sync-badge');
+      const textEl = document.getElementById('sync-text');
       const handlers = { schedule: null, packingCats: null, checkedMap: null };
       let tripDoc = null;
+
+      function setStatus(mode, label) {
+        if (!badgeEl || !textEl) return;
+        badgeEl.classList.toggle('is-online', mode === 'online');
+        badgeEl.classList.toggle('is-offline', mode === 'offline');
+        textEl.textContent = label;
+      }
 
       try {
         if (typeof firebase !== 'undefined' && firebase.initializeApp && firebase.firestore) {
@@ -1951,6 +1994,7 @@
 
           tripDoc.onSnapshot(
             snap => {
+              setStatus('online', '실시간 공유');
               if (!snap.exists) return;
               const data = snap.data() || {};
               if (data.scheduleJson && handlers.schedule) {
@@ -1963,16 +2007,22 @@
                 try { handlers.checkedMap(JSON.parse(data.checkedMapJson)); } catch (e) {}
               }
             },
-            () => {}
+            () => setStatus('offline', '오프라인')
           );
+        } else {
+          setStatus('offline', '오프라인');
         }
-      } catch (e) {}
+      } catch (e) {
+        setStatus('offline', '오프라인');
+      }
 
       return {
         on(key, fn) { handlers[key] = fn; },
         push(patch) {
           if (!tripDoc) return;
-          tripDoc.set({ ...patch, updatedAt: Date.now() }, { merge: true }).catch(() => {});
+          tripDoc.set({ ...patch, updatedAt: Date.now() }, { merge: true })
+            .then(() => setStatus('online', '실시간 공유'))
+            .catch(() => setStatus('offline', '오프라인'));
         }
       };
     })();
