@@ -1872,6 +1872,8 @@
           delBtn.title = '삭제';
           delBtn.textContent = '×';
           delBtn.addEventListener('click', () => {
+            const labelText = (span.textContent || '').trim();
+            if (!confirm(`"${labelText}" 항목을 삭제할까요?`)) return;
             packingCats[catIdx].items = packingCats[catIdx].items.filter(it => it.id !== item.id);
             const map = loadCheckedMap();
             delete map[item.id];
