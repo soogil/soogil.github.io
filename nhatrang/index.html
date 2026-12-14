@@ -469,9 +469,9 @@
     .day-top {
       display: flex;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       padding-bottom: 14px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--line);
@@ -1159,7 +1159,7 @@
     }
 
     @media print {
-      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-del-btn { display: none !important; }
+      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-del-btn, .js-edit-toggle { display: none !important; }
       .day-block { display: block !important; }
       .place-panel { display: block !important; margin-bottom: 28px; }
       .print-only-title { display: block; font-size: 17px; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
@@ -1200,7 +1200,6 @@
         <div class="schedule-tools">
           <button type="button" class="tool-btn" id="btn-share-url">수정본 링크 복사</button>
           <button type="button" class="tool-btn is-danger" id="btn-reset-schedule" style="display:none;">기본 일정 복원</button>
-          <button type="button" class="tool-btn" id="btn-edit-schedule">삭제 / 편집</button>
         </div>
       </div>
 
@@ -1233,7 +1232,7 @@
             <span class="day-label">DAY 01 · 12.18 (금)</span>
             <h3>도착 및 숙소 도보권 워밍업</h3>
           </div>
-          <span class="day-theme">중남부 도보권</span>
+          <button type="button" class="tool-btn js-edit-toggle">일정 수정</button>
         </div>
         <ul class="timeline" data-day-list="1"></ul>
         <div class="day-add-wrap" data-day-add="1"></div>
@@ -1246,7 +1245,7 @@
             <span class="day-label">DAY 02 · 12.19 (토)</span>
             <h3>판랑 사막 · 빈히 베이 프라이빗 투어</h3>
           </div>
-          <span class="day-theme">남부 시외 · 5인 단독 차량</span>
+          <button type="button" class="tool-btn js-edit-toggle">일정 수정</button>
         </div>
         <ul class="timeline" data-day-list="2"></ul>
         <div class="day-add-wrap" data-day-add="2"></div>
@@ -1259,7 +1258,7 @@
             <span class="day-label">DAY 03 · 12.20 (일)</span>
             <h3>시계방향 원웨이 시내 · 시장 · 북부 관광</h3>
           </div>
-          <span class="day-theme">시내 · 북부 순환</span>
+          <button type="button" class="tool-btn js-edit-toggle">일정 수정</button>
         </div>
         <ul class="timeline" data-day-list="3"></ul>
         <div class="day-add-wrap" data-day-add="3"></div>
@@ -1272,7 +1271,7 @@
             <span class="day-label">DAY 04 · 12.21 (월)</span>
             <h3>중북부 한 구역 쇼핑 · 휴식 → 공항 이동</h3>
           </div>
-          <span class="day-theme">롯데마트 권역 집중 · 귀국</span>
+          <button type="button" class="tool-btn js-edit-toggle">일정 수정</button>
         </div>
         <ul class="timeline" data-day-list="4"></ul>
         <div class="day-add-wrap" data-day-add="4"></div>
@@ -1737,7 +1736,7 @@
       const gmapDirEl = document.getElementById('route-gmap-dir');
       const tabBtns = document.querySelectorAll('.route-tab');
       const dayBlocks = document.querySelectorAll('.day-block[data-day]');
-      const editBtn = document.getElementById('btn-edit-schedule');
+      const editBtns = document.querySelectorAll('.js-edit-toggle');
       const resetBtn = document.getElementById('btn-reset-schedule');
       const shareBtn = document.getElementById('btn-share-url');
       const pickBanner = document.getElementById('map-pick-banner');
@@ -2033,8 +2032,10 @@
 
       function updateToolsUI() {
         resetBtn.style.display = isModified() ? 'inline-block' : 'none';
-        editBtn.classList.toggle('is-active', isEditing);
-        editBtn.textContent = isEditing ? '편집 완료' : '삭제 / 편집';
+        editBtns.forEach(btn => {
+          btn.classList.toggle('is-active', isEditing);
+          btn.textContent = isEditing ? '수정 완료' : '일정 수정';
+        });
         scheduleSec.classList.toggle('is-editing', isEditing);
       }
 
@@ -2502,9 +2503,11 @@
         fitDayBounds();
       });
 
-      editBtn.addEventListener('click', () => {
-        isEditing = !isEditing;
-        updateToolsUI();
+      editBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          isEditing = !isEditing;
+          updateToolsUI();
+        });
       });
 
       resetBtn.addEventListener('click', () => {
