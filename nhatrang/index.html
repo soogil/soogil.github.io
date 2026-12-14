@@ -619,6 +619,19 @@
     }
 
     /* Triple-style Route Map */
+    .day-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .route-map-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
     .route-map-card {
       background: var(--surface);
       border: 1px solid var(--line);
@@ -1244,7 +1257,7 @@
     }
 
     @media print {
-      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-item-actions, .js-edit-toggle, .pack-del-btn, .pack-add-form, .btn-reset { display: none !important; }
+      .nav-bar, .t-chips, .day-tabs-bar, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-item-actions, .js-edit-toggle, .pack-del-btn, .pack-add-form, .btn-reset { display: none !important; }
       .day-block { display: block !important; }
       .place-panel { display: block !important; margin-bottom: 28px; }
       .print-only-title { display: block; font-size: 17px; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
@@ -1286,25 +1299,11 @@
         </div>
       </div>
 
-      <!-- Triple-style Day Route Map -->
-      <div class="route-map-card" aria-label="일차별 동선 지도">
-        <div class="route-map-top">
-          <div class="route-tabs" role="tablist">
-            <button type="button" class="route-tab is-active" data-day="1" role="tab" aria-selected="true">DAY 1 · 도보권</button>
-            <button type="button" class="route-tab" data-day="2" role="tab" aria-selected="false">DAY 2 · 판랑 투어</button>
-            <button type="button" class="route-tab" data-day="3" role="tab" aria-selected="false">DAY 3 · 시내·북부</button>
-            <button type="button" class="route-tab" data-day="4" role="tab" aria-selected="false">DAY 4 · 쇼핑·귀국</button>
-          </div>
-          <div class="route-actions">
-            <a class="map-link" id="route-gmap-dir" href="#" target="_blank" rel="noopener">구글 지도 경로 보기 ↗</a>
-          </div>
-        </div>
-        <div class="map-pick-banner" id="map-pick-banner">
-          <span>지도에서 새 일정 위치를 클릭해 주세요.</span>
-          <button type="button" class="route-reset-btn" id="btn-cancel-pick">취소</button>
-        </div>
-        <div id="route-map" class="route-canvas"></div>
-        <div class="route-stops" id="route-stops"></div>
+      <div class="day-tabs-bar" role="tablist" aria-label="일차 선택">
+        <button type="button" class="route-tab is-active" data-day="1" role="tab" aria-selected="true">DAY 1 · 도보권</button>
+        <button type="button" class="route-tab" data-day="2" role="tab" aria-selected="false">DAY 2 · 판랑 투어</button>
+        <button type="button" class="route-tab" data-day="3" role="tab" aria-selected="false">DAY 3 · 시내·북부</button>
+        <button type="button" class="route-tab" data-day="4" role="tab" aria-selected="false">DAY 4 · 쇼핑·귀국</button>
       </div>
 
       <!-- Day 1 -->
@@ -1358,6 +1357,22 @@
         <ul class="timeline" data-day-list="4"></ul>
         <div class="day-add-wrap" data-day-add="4"></div>
       </article>
+
+      <!-- Triple-style Day Route Map -->
+      <div class="route-map-card" aria-label="일차별 동선 지도">
+        <div class="route-map-top">
+          <div class="route-map-title" id="route-map-title">DAY 01 동선 지도</div>
+          <div class="route-actions">
+            <a class="map-link" id="route-gmap-dir" href="#" target="_blank" rel="noopener">구글 지도 경로 보기 ↗</a>
+          </div>
+        </div>
+        <div class="map-pick-banner" id="map-pick-banner">
+          <span>지도에서 새 일정 위치를 클릭해 주세요.</span>
+          <button type="button" class="route-reset-btn" id="btn-cancel-pick">취소</button>
+        </div>
+        <div id="route-map" class="route-canvas"></div>
+        <div class="route-stops" id="route-stops"></div>
+      </div>
     </section>
 
     <!-- 02. 가봐야 할 곳 (명소 · 맛집 · 카페 통합 탭) -->
@@ -1372,10 +1387,10 @@
           가볼 만한 명소 <span class="place-count">12</span>
         </button>
         <button type="button" class="place-tab" data-place-tab="dining" role="tab" aria-selected="false">
-          맛집 · 쇼핑 <span class="place-count">6</span>
+          맛집 · 쇼핑 <span class="place-count">12</span>
         </button>
         <button type="button" class="place-tab" data-place-tab="cafes" role="tab" aria-selected="false">
-          추천 카페 <span class="place-count">4</span>
+          추천 카페 <span class="place-count">10</span>
         </button>
       </div>
 
@@ -1557,7 +1572,11 @@
       <!-- Tab 2: 맛집 · 쇼핑 -->
       <div class="place-panel" id="panel-dining" role="tabpanel">
         <h3 class="print-only-title">숙소 근처 맛집 · 쇼핑</h3>
-        <p class="place-panel-desc">빈펄 비치프런트 기준으로 이동 거리가 짧고, 일정상 자연스럽게 들를 수 있는 검증된 곳들입니다.</p>
+
+        <div class="sub-sec-head">
+          <h3>일정 포함 · 대표 맛집</h3>
+          <span>동선에 맞춰 바로 들르기 좋은 검증된 곳</span>
+        </div>
 
         <div class="two-col">
         <div class="entry">
@@ -1638,12 +1657,101 @@
           </div>
         </div>
       </div>
+
+        <div class="sub-sec-head">
+          <h3>로컬 맛집 &amp; 관광객 인기 맛집</h3>
+          <span>현지인 단골 식당 + 가족·여행객 인기 명소</span>
+        </div>
+
+        <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>분짜까 응우옌 로안 (Bún Cá Nguyên Loan)</h3>
+            <span class="entry-loc">로컬 맛집 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">123 Ngô Gia Tự, Tân Lập</div>
+          <p>나트랑 현지인들의 오랜 아침·점심 단골집. 담백하고 시원한 생선 육수에 탱글한 어묵과 해파리를 얹어 먹는 나트랑 명물 국수입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>어묵국수(분짜까), 해파리국수</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Bun+Ca+Nguyen+Loan+123+Ngo+Gia+Tu+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>포 홍 (Phở Hồng)</h3>
+            <span class="entry-loc">로컬 맛집 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">40 Lê Thánh Tôn, Tân Lập</div>
+          <p>현지인들이 줄 서서 먹는 나트랑 대표 쌀국수 맛집. 잡내 없이 맑고 깊은 소고기 육수라 어른들 아침·점심 식사로 부담이 없습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>소고기 쌀국수(퍼 보)</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Pho+Hong+40+Le+Thanh+Ton+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>반미 판 (Bánh Mì Phan)</h3>
+            <span class="entry-loc">로컬 맛집 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">164 Bạch Đằng, Tân Lập</div>
+          <p>겉은 바삭하고 속은 촉촉한 바게트에 불고기·소고기·치즈·계란을 듬뿍 채워 주는 인기 반미 전문점. 간식이나 가벼운 한 끼로 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>소고기 치즈 반미, 에그 반미</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Banh+Mi+Phan+164+Bach+Dang+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>라깐 (Bò Nướng Lạc Cảnh)</h3>
+            <span class="entry-loc">관광객·로컬 전설 · 그랩 7분</span>
+          </div>
+          <div class="entry-sub">77 Nguyễn Bỉnh Khiêm, Vạn Thạnh</div>
+          <p>40년 넘게 사랑받는 나트랑 대표 숯불 소고기(보느엉) 바비큐 명가. 달콤짭짤한 특제 양념 소고기를 숯불에 직접 구워 먹는 맛이 일품입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>보느엉(양념 소고기), 새우구이</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Lac+Canh+77+Nguyen+Binh+Khiem+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>응온 갤러리 (Ngon Gallery)</h3>
+            <span class="entry-loc">관광객 인기 · 숙소 도보 7분</span>
+          </div>
+          <div class="entry-sub">62 Trần Phú (시타딘 베이프런트 2층)</div>
+          <p>해변 전망을 보며 즐기는 프리미엄 씨푸드 뷔페. 랍스터와 각종 해산물 요리를 쾌적한 실내에서 즐길 수 있어 가족 특식으로 인기입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>랍스터 뷔페, 칠리크랩</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Ngon+Gallery+62+Tran+Phu+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>란턴스 (Lanterns)</h3>
+            <span class="entry-loc">관광객 인기 · 숙소 도보 7분</span>
+          </div>
+          <div class="entry-sub">72 Nguyễn Thiện Thuật, Tân Lập</div>
+          <p>아늑한 등불 인테리어와 깔끔한 베트남 가정식으로 유명한 여행객 단골 식당. 코코넛 뚝배기 커리와 화분 비프 스튜가 시그니처입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>코코넛 치킨커리, 반쎄오</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Lanterns+Vietnamese+Restaurant+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+      </div>
       </div>
 
       <!-- Tab 3: 추천 카페 -->
       <div class="place-panel" id="panel-cafes" role="tabpanel">
         <h3 class="print-only-title">추천 카페</h3>
-        <p class="place-panel-desc">일정 중 발걸음을 낭비하지 않고 자연스럽게 쉬어가실 수 있는 카페들입니다.</p>
+
+        <div class="sub-sec-head">
+          <h3>일정 동선 추천 카페</h3>
+          <span>일정 중 자연스럽게 쉬어가기 좋은 곳</span>
+        </div>
 
         <div class="two-col">
         <div class="entry">
@@ -1695,6 +1803,91 @@
           <div class="entry-foot">
             <div><span class="rec">추천</span>에그 커피, 쓰어다</div>
             <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=RuNam+Bistro+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+      </div>
+
+        <div class="sub-sec-head">
+          <h3>로컬 감성 &amp; 관광객 인기 카페</h3>
+          <span>나트랑 현지 브랜드 + 해변 뷰 · 휴식 명소</span>
+        </div>
+
+        <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>CCCP 커피 (CCCP Coffee)</h3>
+            <span class="entry-loc">로컬 인기 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">22 Tô Hiến Thành, Tân Lập</div>
+          <p>나트랑에서 시작된 대표 로컬 커피 브랜드. 콩카페보다 진하고 꾸덕한 코코넛 커피와 달콤짭짤한 솔트 커피로 현지인·한국인 모두에게 인기입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>코코넛 커피, 솔트 커피</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=CCCP+Coffee+22+To+Hien+Thanh+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>안 카페 (An Café)</h3>
+            <span class="entry-loc">로컬 감성 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">40 Lê Đại Hành, Tân Lập</div>
+          <p>초록 식물과 따뜻한 우드 톤이 어우러진 현지인 인기 정원 카페. 야외·실내 좌석이 넉넉하고 브런치·주스 메뉴도 다양합니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>솔트 커피, 생과일 주스</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=An+Cafe+40+Le+Dai+Hanh+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>올라 카페 (Ola Cafe)</h3>
+            <span class="entry-loc">로컬 감성 · 그랩 6분</span>
+          </div>
+          <div class="entry-sub">31 Nguyễn Hữu Huân, Phước Tiến</div>
+          <p>화이트·우드 톤의 깔끔한 인테리어와 채광 좋은 중정으로 유명한 로컬 핫플 카페. 조용히 쉬면서 사진 찍기 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>바닐라 라떼, 크루아상</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Ola+Cafe+31+Nguyen+Huu+Huan+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>세일링 클럽 (Sailing Club)</h3>
+            <span class="entry-loc">관광객 인기 · 숙소 도보 2분</span>
+          </div>
+          <div class="entry-sub">72–74 Trần Phú (숙소 바로 옆 해변)</div>
+          <p>빈펄 비치프런트 바로 옆 해변가에 자리한 나트랑 대표 비치 라운지. 낮에는 바다를 보며 커피·브런치를, 저녁에는 칵테일을 즐기기 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>아이스 커피, 망고 칵테일</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Sailing+Club+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>트렁 응우옌 레전드</h3>
+            <span class="entry-loc">관광객·어른 추천 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">44–46 Lê Thánh Tôn (빈컴 플라자 1층)</div>
+          <p>베트남 대표 프리미엄 커피 브랜드 플래그십 매장. 실내가 넓고 차분해 어른들 모시고 정통 베트남 드립 커피를 마시며 쉬기 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>핀(Phin) 연유커피, 에그커피</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Trung+Nguyen+Legend+44+Le+Thanh+Ton+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>하이랜드 커피 해변점</h3>
+            <span class="entry-loc">로컬·관광객 공용 · 도보 7분</span>
+          </div>
+          <div class="entry-sub">62 Trần Phú (시타딘 1층)</div>
+          <p>베트남 국민 커피 체인으로 에어컨이 시원하고 메뉴 실패가 없습니다. 달달한 연유커피와 연꽃차(짜센방)를 가볍게 즐기기 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>핀스어다, 연꽃차(짜센방)</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Highlands+Coffee+62+Tran+Phu+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
           </div>
         </div>
       </div>
@@ -1939,6 +2132,7 @@
       const SCHEDULE_KEY = 'nhatrang_family_schedule_v2';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
+      const mapTitleEl = document.getElementById('route-map-title');
       const stopsEl = document.getElementById('route-stops');
       const gmapDirEl = document.getElementById('route-gmap-dir');
       const tabBtns = document.querySelectorAll('.route-tab');
@@ -1978,10 +2172,22 @@
         { group: '맛집 · 쇼핑', name: '코스타 씨푸드 (Costa Seafood)', coords: [12.2447, 109.1961], q: 'Costa+Seafood+Nha+Trang', move: '숙소 북쪽 · 그랩 4분' },
         { group: '맛집 · 쇼핑', name: '넴느엉 당반꾸엔', coords: [12.2574, 109.1904], q: 'Nem+Nuong+Dang+Van+Quyen+16+Lan+Ong+Nha+Trang', move: '담시장 도보 5분' },
         { group: '맛집 · 쇼핑', name: '롯데마트 골드코스트점', coords: [12.2478, 109.1950], q: 'Lotte+Mart+Gold+Coast+Nha+Trang', move: '숙소 북쪽 · 그랩 4분' },
+        { group: '맛집 · 쇼핑', name: '분짜까 응우옌 로안 (로컬)', coords: [12.2423, 109.1912], q: 'Bun+Ca+Nguyen+Loan+123+Ngo+Gia+Tu+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '맛집 · 쇼핑', name: '포 홍 쌀국수 (로컬)', coords: [12.2440, 109.1928], q: 'Pho+Hong+40+Le+Thanh+Ton+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '맛집 · 쇼핑', name: '반미 판 (로컬)', coords: [12.2405, 109.1918], q: 'Banh+Mi+Phan+164+Bach+Dang+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '맛집 · 쇼핑', name: '라깐 보느엉 (Lạc Cảnh)', coords: [12.2476, 109.1934], q: 'Lac+Canh+77+Nguyen+Binh+Khiem+Nha+Trang', move: '숙소 그랩 7분' },
+        { group: '맛집 · 쇼핑', name: '응온 갤러리 (Ngon Gallery)', coords: [12.2380, 109.1990], q: 'Ngon+Gallery+62+Tran+Phu+Nha+Trang', move: '숙소 도보 7분' },
+        { group: '맛집 · 쇼핑', name: '란턴스 (Lanterns)', coords: [12.2425, 109.1915], q: 'Lanterns+Vietnamese+Restaurant+Nha+Trang', move: '숙소 도보 7분' },
         { group: '추천 카페', name: '루이지애나 브루하우스', coords: [12.2313, 109.1987], q: 'Louisiane+Brewhouse+Nha+Trang', move: '숙소 해변 도보 3분' },
         { group: '추천 카페', name: '혼총 해안 카페', coords: [12.2728, 109.2064], q: 'Hon+Chong+Center+Nha+Trang', move: '혼총 곶 바로 앞' },
         { group: '추천 카페', name: '콩카페 (23 Nguyễn Chánh)', coords: [12.2455, 109.1933], q: 'Cong+Caphe+23+Nguyen+Chanh+Nha+Trang', move: '롯데마트 도보 3분' },
-        { group: '추천 카페', name: '루남 비스트로 (RuNam Bistro)', coords: [12.2451, 109.1958], q: 'RuNam+Bistro+Nha+Trang', move: '코스타 바로 옆' }
+        { group: '추천 카페', name: '루남 비스트로 (RuNam Bistro)', coords: [12.2451, 109.1958], q: 'RuNam+Bistro+Nha+Trang', move: '코스타 바로 옆' },
+        { group: '추천 카페', name: 'CCCP 커피 (로컬)', coords: [12.2424, 109.1932], q: 'CCCP+Coffee+22+To+Hien+Thanh+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '추천 카페', name: '안 카페 (An Café · 로컬)', coords: [12.2407, 109.1901], q: 'An+Cafe+40+Le+Dai+Hanh+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '추천 카페', name: '올라 카페 (Ola Cafe · 로컬)', coords: [12.2381, 109.1864], q: 'Ola+Cafe+31+Nguyen+Huu+Huan+Nha+Trang', move: '숙소 그랩 6분' },
+        { group: '추천 카페', name: '세일링 클럽 (Sailing Club)', coords: [12.2381, 109.1963], q: 'Sailing+Club+Nha+Trang', move: '숙소 도보 2분' },
+        { group: '추천 카페', name: '트렁 응우옌 레전드', coords: [12.2442, 109.1938], q: 'Trung+Nguyen+Legend+44+Le+Thanh+Ton+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '추천 카페', name: '하이랜드 커피 해변점', coords: [12.2380, 109.1985], q: 'Highlands+Coffee+62+Tran+Phu+Nha+Trang', move: '숙소 도보 7분' }
       ];
 
       const DEFAULT_SCHEDULE = {
@@ -2833,6 +3039,10 @@
         dayBlocks.forEach(block => {
           block.classList.toggle('is-active', Number(block.dataset.day) === dayNum);
         });
+
+        if (mapTitleEl) {
+          mapTitleEl.textContent = `DAY 0${dayNum} 동선 지도`;
+        }
 
         renderMapDay(dayNum);
       }
