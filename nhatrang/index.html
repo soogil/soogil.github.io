@@ -1,0 +1,2564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>나트랑 여행 일정</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <style>
+    :root {
+      --bg: #faf8f4;
+      --surface: #ffffff;
+      --surface-muted: #f4f1ea;
+      --ink: #1c1917;
+      --ink-sub: #57534e;
+      --ink-light: #8a837b;
+      --line: #e6e1d6;
+      --accent: #1d4e4f;
+      --accent-soft: #eef5f4;
+      --warm: #9a5b32;
+      --warm-soft: #f9f2ec;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 16px;
+      line-height: 1.75;
+      letter-spacing: -0.015em;
+      word-break: keep-all;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    .doc-header {
+      padding: 44px 0 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .doc-header h1 {
+      margin: 0;
+      font-size: clamp(28px, 4.5vw, 38px);
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    /* Sticky Nav */
+    .nav-bar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 248, 244, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 20px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .nav-links::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--ink-sub);
+      font-size: 14px;
+      font-weight: 600;
+      white-space: nowrap;
+      padding: 4px 0;
+      border-bottom: 2px solid transparent;
+      transition: color 0.15s, border-color 0.15s;
+    }
+
+    .nav-links a:hover {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    .btn-print {
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+
+    .btn-print:hover {
+      background: var(--surface-muted);
+    }
+
+    /* Sections */
+    main {
+      padding: 20px 0 80px;
+    }
+
+    section {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--line);
+      scroll-margin-top: 56px;
+    }
+
+    section:last-child {
+      border-bottom: none;
+    }
+
+    .sec-head {
+      margin-bottom: 28px;
+    }
+
+    .sec-num {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--warm);
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .sec-head h2 {
+      margin: 0 0 8px;
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+    }
+
+    .sec-desc {
+      margin: 0;
+      font-size: 15px;
+      color: var(--ink-sub);
+    }
+
+    /* Notice Callout */
+    .note {
+      background: var(--surface);
+      border-left: 3px solid var(--accent);
+      padding: 16px 20px;
+      margin-bottom: 28px;
+      font-size: 14.5px;
+      color: var(--ink-sub);
+    }
+
+    .note strong {
+      color: var(--ink);
+    }
+
+    /* Zone Map Overview */
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .zone-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px 18px;
+    }
+
+    .zone-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+
+    .zone-desc {
+      font-size: 14px;
+      color: var(--ink-sub);
+      margin: 0;
+      line-height: 1.55;
+    }
+
+    /* Day Block */
+    .day-block {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+
+    .day-block.is-active {
+      display: block;
+    }
+
+    .sec-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .sec-head-row .sec-head {
+      margin-bottom: 0;
+    }
+
+    .schedule-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .tool-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--ink);
+      border-color: #cfc8ba;
+    }
+
+    .tool-btn.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .tool-btn.is-danger {
+      color: #9f2d2d;
+      border-color: #e6c6c6;
+      background: #fdf6f6;
+    }
+
+    .t-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .t-del-btn {
+      display: none;
+      appearance: none;
+      border: 1px solid #e7caca;
+      background: #fdf5f5;
+      color: #a63232;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 0.15s ease;
+    }
+
+    .t-del-btn:hover {
+      background: #fae3e3;
+    }
+
+    #schedule.is-editing .t-del-btn {
+      display: inline-block;
+    }
+
+    .timeline-empty {
+      padding: 22px 0;
+      text-align: center;
+      font-size: 14px;
+      color: var(--ink-light);
+    }
+
+    .day-add-wrap {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--line);
+    }
+
+    .add-toggle-btn {
+      appearance: none;
+      width: 100%;
+      border: 1px dashed #cfc8ba;
+      background: #fcfbf8;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .add-toggle-btn:hover {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+    }
+
+    .add-form {
+      display: none;
+      margin-top: 12px;
+      padding: 16px 18px;
+      background: #fcfbf8;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .add-form.is-open {
+      display: block;
+    }
+
+    .add-grid {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .add-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 10px;
+    }
+
+    .add-grid .add-field {
+      margin-bottom: 0;
+    }
+
+    .add-field label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-sub);
+    }
+
+    .add-field input,
+    .add-field select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    .add-field input:focus,
+    .add-field select:focus {
+      border-color: var(--accent);
+    }
+
+    .add-loc-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      margin-bottom: 12px;
+      font-size: 12.5px;
+      color: var(--ink-sub);
+    }
+
+    .add-loc-status.has-loc {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .add-loc-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .add-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      appearance: none;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: #163d3e;
+    }
+
+    .map-pick-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 16px;
+      background: var(--warm-soft);
+      border-bottom: 1px solid #ead8c8;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warm);
+    }
+
+    .map-pick-banner.is-open {
+      display: flex;
+    }
+
+    .route-canvas.is-picking {
+      cursor: crosshair;
+    }
+
+    .day-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .day-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      margin-right: 10px;
+    }
+
+    .day-top h3 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .day-theme {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--warm);
+      background: var(--warm-soft);
+      padding: 3px 10px;
+      border-radius: 4px;
+    }
+
+    .route-strip {
+      font-size: 13.5px;
+      color: var(--ink-sub);
+      background: var(--surface-muted);
+      padding: 10px 14px;
+      border-radius: 6px;
+      margin-bottom: 18px;
+      line-height: 1.55;
+    }
+
+    .route-strip strong {
+      color: var(--ink);
+      margin-right: 6px;
+    }
+
+    .timeline {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .timeline li {
+      display: grid;
+      grid-template-columns: 76px 1fr;
+      gap: 20px;
+      padding: 14px 0;
+      border-bottom: 1px solid #f2efe9;
+    }
+
+    .timeline li:first-child {
+      padding-top: 4px;
+    }
+
+    .timeline li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .t-time {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+      padding-top: 2px;
+    }
+
+    .t-title {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .t-desc {
+      font-size: 14.5px;
+      color: var(--ink-sub);
+      line-height: 1.65;
+    }
+
+    .t-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+      margin-top: 6px;
+    }
+
+    .t-move {
+      display: inline-block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--warm);
+    }
+
+    .t-chips {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .chip-link {
+      display: inline-flex;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(29, 78, 79, 0.16);
+      border-radius: 999px;
+      padding: 2px 9px;
+      line-height: 1.45;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .chip-link:hover {
+      background: #e1eeec;
+      border-color: rgba(29, 78, 79, 0.35);
+    }
+
+    /* Triple-style Route Map */
+    .route-map-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 24px;
+    }
+
+    .route-map-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .route-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .route-tab {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .route-tab:hover {
+      color: var(--ink);
+      border-color: #cfc8ba;
+    }
+
+    .route-tab.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .route-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .route-reset-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .route-reset-btn:hover {
+      color: var(--ink);
+      border-color: var(--ink-light);
+    }
+
+    .route-canvas {
+      width: 100%;
+      height: 360px;
+      background: #efece4;
+      position: relative;
+      z-index: 1;
+    }
+
+    .route-fallback {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 24px;
+      font-size: 14px;
+      color: var(--ink-sub);
+    }
+
+    .route-stops {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-top: 1px solid var(--line);
+      background: #fcfbf8;
+    }
+
+    .stop-arrow {
+      font-size: 11px;
+      color: var(--ink-light);
+      user-select: none;
+    }
+
+    .stop-pill {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 4px 10px 4px 6px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .stop-pill:hover,
+    .stop-pill.is-selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .stop-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .stop-pill.is-hotel .stop-badge {
+      background: var(--warm);
+    }
+
+    .stop-pill.is-airport .stop-badge {
+      background: #57534e;
+    }
+
+    .pin-marker {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      font-family: "Pretendard Variable", Pretendard, sans-serif;
+      white-space: nowrap;
+      transform: translate(-50%, -50%);
+    }
+
+    .pin-marker.is-hotel {
+      width: max-content;
+      min-width: 26px;
+      padding: 0 9px;
+      border-radius: 999px;
+      background: var(--warm);
+      font-size: 11px;
+    }
+
+    .pin-marker.is-airport {
+      width: max-content;
+      min-width: 26px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #44403c;
+      font-size: 11px;
+    }
+
+    .leaflet-popup-content {
+      font-family: "Pretendard Variable", Pretendard, sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      margin: 10px 12px;
+    }
+
+    .map-pop-time {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--warm);
+      margin-bottom: 2px;
+    }
+
+    .map-pop-title {
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+
+    .map-pop-link {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .sub-sec-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 34px 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .sub-sec-head:first-of-type {
+      margin-top: 8px;
+    }
+
+    .sub-sec-head h3 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .sub-sec-head span {
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    /* Unified Places Tabs */
+    .place-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .place-tab {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .place-tab:hover {
+      color: var(--ink);
+      border-color: #cfc8ba;
+    }
+
+    .place-tab.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+
+    .place-count {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: var(--surface-muted);
+      color: var(--ink-sub);
+    }
+
+    .place-tab.is-active .place-count {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+    }
+
+    .place-panel {
+      display: none;
+    }
+
+    .place-panel.is-active {
+      display: block;
+    }
+
+    .place-panel-desc {
+      margin: 0 0 18px;
+      font-size: 14.5px;
+      color: var(--ink-sub);
+    }
+
+    .print-only-title {
+      display: none;
+    }
+
+    /* Editorial List / Cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+
+    .entry {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+
+    .entry h3 {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .entry-loc {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .entry-sub {
+      font-size: 13px;
+      color: var(--ink-light);
+      margin-bottom: 10px;
+    }
+
+    .entry p {
+      margin: 0 0 14px;
+      font-size: 14.5px;
+      color: var(--ink-sub);
+      line-height: 1.65;
+    }
+
+    .entry-foot {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px dashed var(--line);
+      font-size: 13.5px;
+      color: var(--ink);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .entry-foot span.rec {
+      color: var(--warm);
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .map-link {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(29, 78, 79, 0.35);
+      white-space: nowrap;
+    }
+
+    .map-link:hover {
+      border-bottom-color: var(--accent);
+    }
+
+    /* Checklist */
+    .check-panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 28px 30px;
+    }
+
+    .check-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      flex-wrap: wrap;
+    }
+
+    .check-count {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--accent);
+      min-width: 140px;
+    }
+
+    .track {
+      flex: 1;
+      min-width: 160px;
+      height: 6px;
+      background: var(--surface-muted);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .btn-reset {
+      border: 1px solid var(--line);
+      background: transparent;
+      color: var(--ink-sub);
+      font-family: inherit;
+      font-size: 12.5px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-reset:hover {
+      background: var(--surface-muted);
+      color: var(--ink);
+    }
+
+    .check-cols {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 28px 36px;
+    }
+
+    .check-cat h3 {
+      margin: 0 0 12px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--ink);
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .check-items {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .check-items li {
+      margin-bottom: 10px;
+    }
+
+    .check-items label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14.5px;
+      color: var(--ink-sub);
+      line-height: 1.55;
+    }
+
+    .check-items input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 3px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .is-done {
+      text-decoration: line-through;
+      color: var(--ink-light);
+    }
+
+    /* Tips List */
+    .tips-list {
+      display: grid;
+      gap: 16px;
+    }
+
+    .tip-row {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 20px 24px;
+      display: grid;
+      grid-template-columns: 160px 1fr;
+      gap: 20px;
+    }
+
+    .tip-label {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .tip-body {
+      font-size: 14.5px;
+      color: var(--ink-sub);
+    }
+
+    .tip-body strong {
+      color: var(--ink);
+    }
+
+    footer {
+      padding: 28px 0 48px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--ink-light);
+    }
+
+    @media (max-width: 720px) {
+      .wrap { padding: 0 18px; }
+      .doc-header { padding: 32px 0 24px; }
+      .zone-grid, .two-col, .check-cols { grid-template-columns: 1fr; }
+      .day-block, .check-panel { padding: 22px 18px; }
+      .timeline li { grid-template-columns: 1fr; gap: 4px; }
+      .tip-row { grid-template-columns: 1fr; gap: 6px; }
+      .btn-print { display: none; }
+      .route-canvas { height: 280px; }
+      .route-map-top { padding: 12px 14px; }
+      .route-stops { padding: 10px 14px; }
+      .add-grid { grid-template-columns: 1fr; }
+    }
+
+    @media print {
+      .nav-bar, .t-chips, .route-map-card, .place-tabs, .schedule-tools, .day-add-wrap, .t-del-btn { display: none !important; }
+      .day-block { display: block !important; }
+      .place-panel { display: block !important; margin-bottom: 28px; }
+      .print-only-title { display: block; font-size: 17px; font-weight: 700; margin: 0 0 12px; color: var(--accent); }
+      body { background: #fff; font-size: 13px; }
+      section { padding: 24px 0; }
+      .day-block, .entry, .check-panel, .tip-row, .zone-card { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="doc-header">
+    <div class="wrap">
+      <h1>나트랑 여행 일정</h1>
+    </div>
+  </header>
+
+  <nav class="nav-bar">
+    <div class="nav-inner">
+      <div class="nav-links">
+        <a href="#schedule">여행 일정</a>
+        <a href="#places">가봐야 할 곳</a>
+        <a href="#packing">짐 체크리스트</a>
+      </div>
+      <button class="btn-print" onclick="window.print()">PDF 저장 / 인쇄</button>
+    </div>
+  </nav>
+
+  <main class="wrap">
+
+    <!-- 01. 일정 -->
+    <section id="schedule">
+      <div class="sec-head-row">
+        <div class="sec-head">
+          <span class="sec-num">01 / ITINERARY</span>
+          <h2>여행 일정</h2>
+        </div>
+        <div class="schedule-tools">
+          <button type="button" class="tool-btn" id="btn-share-url">수정본 링크 복사</button>
+          <button type="button" class="tool-btn is-danger" id="btn-reset-schedule" style="display:none;">기본 일정 복원</button>
+          <button type="button" class="tool-btn" id="btn-edit-schedule">삭제 / 편집</button>
+        </div>
+      </div>
+
+      <!-- Triple-style Day Route Map -->
+      <div class="route-map-card" aria-label="일차별 동선 지도">
+        <div class="route-map-top">
+          <div class="route-tabs" role="tablist">
+            <button type="button" class="route-tab is-active" data-day="1" role="tab" aria-selected="true">DAY 1 · 도보권</button>
+            <button type="button" class="route-tab" data-day="2" role="tab" aria-selected="false">DAY 2 · 판랑 투어</button>
+            <button type="button" class="route-tab" data-day="3" role="tab" aria-selected="false">DAY 3 · 시내·북부</button>
+            <button type="button" class="route-tab" data-day="4" role="tab" aria-selected="false">DAY 4 · 쇼핑·귀국</button>
+          </div>
+          <div class="route-actions">
+            <button type="button" class="route-reset-btn" id="route-fit-btn">동선 전체 맞춤</button>
+            <a class="map-link" id="route-gmap-dir" href="#" target="_blank" rel="noopener">이 날 경로 구글 지도 ↗</a>
+          </div>
+        </div>
+        <div class="map-pick-banner" id="map-pick-banner">
+          <span>지도에서 새 일정 위치를 클릭해 주세요.</span>
+          <button type="button" class="route-reset-btn" id="btn-cancel-pick">취소</button>
+        </div>
+        <div id="route-map" class="route-canvas"></div>
+        <div class="route-stops" id="route-stops"></div>
+      </div>
+
+      <!-- Day 1 -->
+      <article class="day-block is-active" data-day="1">
+        <div class="day-top">
+          <div>
+            <span class="day-label">DAY 01 · 12.18 (금)</span>
+            <h3>도착 및 숙소 도보권 워밍업</h3>
+          </div>
+          <span class="day-theme">중남부 도보권</span>
+        </div>
+        <ul class="timeline" data-day-list="1"></ul>
+        <div class="day-add-wrap" data-day-add="1"></div>
+      </article>
+
+      <!-- Day 2 -->
+      <article class="day-block" data-day="2">
+        <div class="day-top">
+          <div>
+            <span class="day-label">DAY 02 · 12.19 (토)</span>
+            <h3>판랑 사막 · 빈히 베이 프라이빗 투어</h3>
+          </div>
+          <span class="day-theme">남부 시외 · 5인 단독 차량</span>
+        </div>
+        <ul class="timeline" data-day-list="2"></ul>
+        <div class="day-add-wrap" data-day-add="2"></div>
+      </article>
+
+      <!-- Day 3 -->
+      <article class="day-block" data-day="3">
+        <div class="day-top">
+          <div>
+            <span class="day-label">DAY 03 · 12.20 (일)</span>
+            <h3>시계방향 원웨이 시내 · 시장 · 북부 관광</h3>
+          </div>
+          <span class="day-theme">시내 · 북부 순환</span>
+        </div>
+        <ul class="timeline" data-day-list="3"></ul>
+        <div class="day-add-wrap" data-day-add="3"></div>
+      </article>
+
+      <!-- Day 4 -->
+      <article class="day-block" data-day="4">
+        <div class="day-top">
+          <div>
+            <span class="day-label">DAY 04 · 12.21 (월)</span>
+            <h3>중북부 한 구역 쇼핑 · 휴식 → 공항 이동</h3>
+          </div>
+          <span class="day-theme">롯데마트 권역 집중 · 귀국</span>
+        </div>
+        <ul class="timeline" data-day-list="4"></ul>
+        <div class="day-add-wrap" data-day-add="4"></div>
+      </article>
+    </section>
+
+    <!-- 02. 가봐야 할 곳 (명소 · 맛집 · 카페 통합 탭) -->
+    <section id="places">
+      <div class="sec-head">
+        <span class="sec-num">02 / PLACES TO GO</span>
+        <h2>가봐야 할 곳</h2>
+        <p class="sec-desc">명소, 숙소 근처 맛집, 추천 카페를 탭으로 전환해 한눈에 확인하고 구글 지도로 바로 길찾기 할 수 있습니다.</p>
+      </div>
+
+      <div class="place-tabs" role="tablist" aria-label="가봐야 할 곳 분류">
+        <button type="button" class="place-tab is-active" data-place-tab="spots" role="tab" aria-selected="true">
+          가볼 만한 명소 <span class="place-count">12</span>
+        </button>
+        <button type="button" class="place-tab" data-place-tab="dining" role="tab" aria-selected="false">
+          맛집 · 쇼핑 <span class="place-count">6</span>
+        </button>
+        <button type="button" class="place-tab" data-place-tab="cafes" role="tab" aria-selected="false">
+          추천 카페 <span class="place-count">4</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: 명소 -->
+      <div class="place-panel is-active" id="panel-spots" role="tabpanel">
+        <h3 class="print-only-title">가볼 만한 명소</h3>
+
+        <div class="sub-sec-head">
+          <h3>일정 포함 핵심 명소</h3>
+          <span>DAY 2 – DAY 3 동선에 포함된 곳</span>
+        </div>
+
+        <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>판랑 사막 · 항라이</h3>
+            <span class="entry-loc">시내 남쪽 1시간 40분</span>
+          </div>
+          <div class="entry-sub">무이딘/남끄엉 사구 &amp; 빈히 베이</div>
+          <p>바다와 사막이 공존하는 이국적 풍경. 지프차를 이용하면 모래 언덕을 많이 걷지 않고도 정상에서 가족사진을 찍을 수 있습니다.</p>
+          <div class="entry-foot">
+            <span>토요일 투어</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Mui+Dinh+Sand+Dunes+Ninh+Thuan" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>롱선사 (Long Sơn Pagoda)</h3>
+            <span class="entry-loc">시내 서쪽 · 그랩 10분</span>
+          </div>
+          <div class="entry-sub">22 23 Tháng 10, Phương Sơn</div>
+          <p>거대한 와불과 24m 백불상으로 유명한 나트랑 대표 사찰. 백불상 계단(약 150개)이 있어 체력에 맞춰 아래 본당만 보셔도 좋습니다.</p>
+          <div class="entry-foot">
+            <span>일요일 1코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Long+Son+Pagoda+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>나트랑 대성당</h3>
+            <span class="entry-loc">롱선사 동쪽 · 그랩 4분</span>
+          </div>
+          <div class="entry-sub">01 Thái Nguyên (31A Nguyễn Trãi)</div>
+          <p>언덕 위의 고딕 양식 석조 성당. 일요일 오전 9:30 미사 이후(10:30경) 방문하면 동선과 시간이 매끄럽습니다.</p>
+          <div class="entry-foot">
+            <span>일요일 2코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nha+Trang+Cathedral" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>담시장 (Chợ Đầm)</h3>
+            <span class="entry-loc">대성당 북쪽 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">Bến Chợ, Vạn Thạnh</div>
+          <p>라탄백, 의류, 건과일이 모여 있는 나트랑 최대 전통시장. 오후 늦게 문을 닫는 가게가 있어 낮 이전 방문이 좋습니다.</p>
+          <div class="entry-foot">
+            <span>일요일 3코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Dam+Market+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>포나가르 참탑</h3>
+            <span class="entry-loc">담시장 북쪽 · 그랩 9분</span>
+          </div>
+          <div class="entry-sub">61 Hai Tháng Tư, Vĩnh Phước</div>
+          <p>까이강 북쪽 언덕에 있는 천 년 고대 유적지. 규모가 아담해 35분 정도면 강·바다 풍경과 함께 여유롭게 둘러봅니다.</p>
+          <div class="entry-foot">
+            <span>일요일 4코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Po+Nagar+Cham+Towers+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>혼총 곶 (Hòn Chồng)</h3>
+            <span class="entry-loc">포나가르 북동 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">Phạm Văn Đồng 해안 끝자락</div>
+          <p>바다 위 기암괴석 절경과 바로 앞 바닷가 카페가 있어 어른들이 쉬어가기 좋은 전망대입니다.</p>
+          <div class="entry-foot">
+            <span>일요일 5코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hon+Chong+Promontory+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-sec-head">
+        <h3>일정 외 추가 추천 명소</h3>
+        <span>자유시간 · 부모님 컨디션 · 우천 시 대안</span>
+      </div>
+
+      <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>아이리조트 머드 스파 (I-Resort)</h3>
+            <span class="entry-loc">까이강 북쪽 · 그랩 15분</span>
+          </div>
+          <div class="entry-sub">19 Xuân Tố, Vĩnh Ngọc</div>
+          <p>천연 미네랄 온천수와 따뜻한 머드탕 시설이 깔끔한 야외 스파. 12월 선선한 날씨나 비 오는 날 어른들 피로를 풀기에 가장 만족도가 높습니다.</p>
+          <div class="entry-foot">
+            <span>부모님 힐링 추천</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=I-Resort+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>빈원더스 나트랑 (VinWonders)</h3>
+            <span class="entry-loc">남쪽 선착장 · 그랩 10분</span>
+          </div>
+          <div class="entry-sub">Cầu Đá 케이블카 탑승장 (혼쩨섬)</div>
+          <p>바다 위 케이블카를 타고 들어가는 대형 테마파크 겸 워터파크·아쿠아리움. 액티비티나 야간 타타쇼를 보고 싶을 때 반나절 이상 코스로 좋습니다.</p>
+          <div class="entry-foot">
+            <span>반나절 자유시간</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=VinWonders+Nha+Trang+Cable+Car" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>국립 해양박물관</h3>
+            <span class="entry-loc">시내 남쪽 · 그랩 10분</span>
+          </div>
+          <div class="entry-sub">01 Cầu Đá, Vĩnh Nguyên</div>
+          <p>1923년 설립된 베트남 대표 해양박물관으로, 거대 고래 골격 표본과 실내 수족관이 있어 소나기가 내릴 때 1시간 정도 가볍게 들르기 좋습니다.</p>
+          <div class="entry-foot">
+            <span>실내 · 우천 대안</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Institute+of+Oceanography+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>알렉산더 예르생 박물관</h3>
+            <span class="entry-loc">숙소 북쪽 · 그랩 5분</span>
+          </div>
+          <div class="entry-sub">8–10 Trần Phú, Xương Huân (파스퇴르 연구소 내)</div>
+          <p>달랏을 발견한 프랑스 의사 예르생 박사의 옛 연구실과 유품이 보존된 조용한 박물관. 담시장이나 롯데마트 오가는 길에 30분 정도 들를 만합니다.</p>
+          <div class="entry-foot">
+            <span>중북부 틈새 코스</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Alexandre+Yersin+Museum+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>스카이라이트 나트랑 (Skylight)</h3>
+            <span class="entry-loc">숙소 북쪽 · 도보 12분</span>
+          </div>
+          <div class="entry-sub">38 Trần Phú (하바나 호텔 루프탑)</div>
+          <p>나트랑 해변과 야경을 360도로 내려다보는 루프탑 전망대. 유리 바닥 스카이워크가 있어 저녁 식사 후 가볍게 야경을 감상하기 좋습니다.</p>
+          <div class="entry-foot">
+            <span>저녁 야경 산책</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Skylight+Nha+Trang+38+Tran+Phu" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>혼땀섬 머드 스파 (Hòn Tằm)</h3>
+            <span class="entry-loc">혼땀 선착장 · 그랩 10분</span>
+          </div>
+          <div class="entry-sub">Cảng Hòn Tằm (스피드보트 이동)</div>
+          <p>배를 타고 들어가는 한적한 섬 리조트 내 계단식 머드탕. 바다 전망을 보며 여유롭게 온천·수영을 즐길 수 있어 가족 휴양 코스로 인기가 높습니다.</p>
+          <div class="entry-foot">
+            <span>섬 휴양 · 머드탕</span>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hon+Tam+Port+Nha+Trang" target="_blank" rel="noopener">구글 지도 보기 →</a>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Tab 2: 맛집 · 쇼핑 -->
+      <div class="place-panel" id="panel-dining" role="tabpanel">
+        <h3 class="print-only-title">숙소 근처 맛집 · 쇼핑</h3>
+        <p class="place-panel-desc">빈펄 비치프런트 기준으로 이동 거리가 짧고, 일정상 자연스럽게 들를 수 있는 검증된 곳들입니다.</p>
+
+        <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>안토이 2호점 (Ăn Thôi)</h3>
+            <span class="entry-loc">숙소 도보 5분</span>
+          </div>
+          <div class="entry-sub">64C Nguyễn Thị Minh Khai (1호점: 03 Ngô Đức Kế)</div>
+          <p>2호점이 숙소 바로 뒤 블록이라 첫날 도착 직후 걸어가기 가장 편합니다. 에어컨이 시원하고 향신료 부담이 적습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>반쎄오, 분짜, 갈릭버터새우</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=An+Thoi+64C+Nguyen+Thi+Minh+Khai+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>목식당 (Mộc Seafood)</h3>
+            <span class="entry-loc">숙소 그랩 5분</span>
+          </div>
+          <div class="entry-sub">74 Hồng Bàng, Tân Lập</div>
+          <p>원하는 해산물과 소스(치즈, 파기름, 칠리)를 고르는 가성비 씨푸드. 저녁 시간대 방문 시 사전 예약을 권장합니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>타이거새우 치즈구이, 맛조개</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Moc+Seafood+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>씀모이가든 (Xóm Mới Garden)</h3>
+            <span class="entry-loc">숙소 그랩 7분</span>
+          </div>
+          <div class="entry-sub">144 Võ Trứ, Tân Lập</div>
+          <p>정원형 좌석이 넓고 메뉴가 다양해 5명 가족 식사로 좋습니다. 반쎄오를 직원이 먹기 좋게 말아주는 등 서비스가 친절합니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>반쎄오, 넴느엉, 소고기 쌀국수</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Xom+Moi+Garden+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>코스타 씨푸드 (Costa Seafood)</h3>
+            <span class="entry-loc">북부 복귀길 · 그랩 4분</span>
+          </div>
+          <div class="entry-sub">32-34 Trần Phú (롯데마트 인근)</div>
+          <p>해변 전망과 깔끔한 실내를 갖춘 고급 시푸드. 일요일 북부 투어 후 해안도로로 내려오면서 가족 만찬 하기에 딱 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>랍스터·크랩, 생선찜</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Costa+Seafood+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>넴느엉 당반꾸엔</h3>
+            <span class="entry-loc">담시장 옆 · 도보 5분</span>
+          </div>
+          <div class="entry-sub">16A Lãn Ông, Xương Huân</div>
+          <p>일요일 오전 담시장 구경 후 바로 점심 먹기 완벽한 위치. 숯불 돼지고기 소시지 월남쌈과 땅콩 소스가 별미입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>넴느엉, 튀김 라이스페이퍼</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Nem+Nuong+Dang+Van+Quyen+16+Lan+Ong+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>롯데마트 골드코스트점</h3>
+            <span class="entry-loc">월요일 쇼핑 · 그랩 4분</span>
+          </div>
+          <div class="entry-sub">01 Trần Hưng Đạo (푸드코트 겸비)</div>
+          <p>월요일 체크아웃 후 정찰제로 커피·망고젤리·캐슈넛 쇼핑하기 가장 쾌적한 곳. 코스타·콩카페와 바로 옆 동선입니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>G7·콘삭커피, 건망고</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Lotte+Mart+Gold+Coast+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+      </div>
+      </div>
+
+      <!-- Tab 3: 추천 카페 -->
+      <div class="place-panel" id="panel-cafes" role="tabpanel">
+        <h3 class="print-only-title">추천 카페</h3>
+        <p class="place-panel-desc">일정 중 발걸음을 낭비하지 않고 자연스럽게 쉬어가실 수 있는 카페들입니다.</p>
+
+        <div class="two-col">
+        <div class="entry">
+          <div class="entry-head">
+            <h3>루이지애나 브루하우스</h3>
+            <span class="entry-loc">숙소 도보 3분 · 해변 앞</span>
+          </div>
+          <div class="entry-sub">Lot 29 Trần Phú (금요일 오후 추천)</div>
+          <p>숙소에서 남쪽 해변길로 3분만 걸으면 나옵니다. 파도 보며 망고 스무디·커피를 마시거나 저녁에 수제 맥주를 즐길 수 있습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>망고 스무디, 수제 맥주</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Louisiane+Brewhouse+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>혼총 해안 카페</h3>
+            <span class="entry-loc">혼총 곶 바로 앞 (일요일)</span>
+          </div>
+          <div class="entry-sub">Hòn Chồng Promontory</div>
+          <p>일요일 오후 포나가르 참탑 이후 혼총 바위를 구경하고, 바다를 정면으로 바라보는 야외 테라스에서 쉬어가기 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>베트남 연유커피, 코코넛</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Hon+Chong+Center+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>콩카페 (Cộng Cà Phê)</h3>
+            <span class="entry-loc">롯데마트 도보 3분 (월요일)</span>
+          </div>
+          <div class="entry-sub">23 Nguyễn Chánh, Lộc Thọ</div>
+          <p>숙소에서 가장 가까운 지점으로, 월요일 롯데마트 쇼핑 전후로 들러 달콤시원한 코코넛 스무디 커피를 마시기 딱 좋습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>코코넛 스무디 커피</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=Cong+Caphe+23+Nguyen+Chanh+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+
+        <div class="entry">
+          <div class="entry-head">
+            <h3>루남 비스트로 (RuNam Bistro)</h3>
+            <span class="entry-loc">콩카페 도보 3분 (월요일)</span>
+          </div>
+          <div class="entry-sub">32-34 Trần Phú (코스타 바로 옆)</div>
+          <p>좌석이 아주 편하고 실내가 고급스러워 월요일 오후 어른들 모시고 조용히 쉬기 좋습니다. 에그커피 퀄리티가 높습니다.</p>
+          <div class="entry-foot">
+            <div><span class="rec">추천</span>에그 커피, 쓰어다</div>
+            <a class="map-link" href="https://www.google.com/maps/search/?api=1&query=RuNam+Bistro+Nha+Trang" target="_blank" rel="noopener">지도 →</a>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 03. 짐 체크리스트 -->
+    <section id="packing">
+      <div class="sec-head">
+        <span class="sec-num">03 / PACKING CHECKLIST</span>
+        <h2>짐 싸기 체크리스트</h2>
+        <p class="sec-desc">12월 중순 나트랑 날씨(선선한 아침저녁, 간헐적 소나기)와 판랑 사막, 5인 가족 컨디션을 기준으로 정리했습니다. 체크 상태는 브라우저에 자동 저장됩니다.</p>
+      </div>
+
+      <div class="check-panel">
+        <div class="check-toolbar">
+          <div class="check-count" id="progress-text">준비 완료 0 / 0</div>
+          <div class="track"><div class="fill" id="progress-bar"></div></div>
+          <button class="btn-reset" onclick="resetChecklist()">초기화</button>
+        </div>
+
+        <div class="check-cols">
+          <div class="check-cat">
+            <h3>서류 및 결제 수단</h3>
+            <ul class="check-items">
+              <li><label><input type="checkbox" data-id="p1"><span>여권 (유효기간 6개월 이상 확인)</span></label></li>
+              <li><label><input type="checkbox" data-id="p2"><span>항공권 E-티켓 · 숙소/투어 바우처 (모바일 오프라인 저장)</span></label></li>
+              <li><label><input type="checkbox" data-id="p3"><span>5인 여행자 보험 가입 확인</span></label></li>
+              <li><label><input type="checkbox" data-id="p4"><span>트래블월렛/트래블로그 카드 + 비상용 현금 (5만원권/달러 신권)</span></label></li>
+              <li><label><input type="checkbox" data-id="p5"><span>그랩(Grab) 앱 설치 및 결제 카드 미리 등록</span></label></li>
+            </ul>
+          </div>
+
+          <div class="check-cat">
+            <h3>의류 및 신발 (12월 중순)</h3>
+            <ul class="check-items">
+              <li><label><input type="checkbox" data-id="c1"><span>여름 반팔·원피스 (사막 사진은 흰색/원색 계열이 잘 나옵니다)</span></label></li>
+              <li><label><input type="checkbox" data-id="c2"><span><strong>얇은 가디건 · 바람막이</strong> (아침저녁·비행기·차량 냉방 대비)</span></label></li>
+              <li><label><input type="checkbox" data-id="c3"><span>접이식 우산 또는 얇은 우비 (12월 소나기 대비)</span></label></li>
+              <li><label><input type="checkbox" data-id="c4"><span><strong>긴 바지 또는 가디건/스카프</strong> (일요일 대성당·사찰 방문 시 어깨/무릎 가림용)</span></label></li>
+              <li><label><input type="checkbox" data-id="c5"><span>발 편한 운동화 (시내·사막) + 슬리퍼/샌들 (수영장·해변)</span></label></li>
+            </ul>
+          </div>
+
+          <div class="check-cat">
+            <h3>판랑 사막 &amp; 호텔 수영장용</h3>
+            <ul class="check-items">
+              <li><label><input type="checkbox" data-id="d1"><span>수영복 / 래시가드 (호텔 6층 인피니티 풀 &amp; 해변 산책)</span></label></li>
+              <li><label><input type="checkbox" data-id="d2"><span>선글라스 · 모자 (사막 바람이 강해 턱끈 있는 모자 권장)</span></label></li>
+              <li><label><input type="checkbox" data-id="d3"><span>선크림 · 립밤 · 스마트폰 지퍼백/파우치 (모래 유입 방지)</span></label></li>
+              <li><label><input type="checkbox" data-id="d4"><span>여분 비닐봉지 (사막 다녀온 신발·모래 묻은 옷 분리용)</span></label></li>
+            </ul>
+          </div>
+
+          <div class="check-cat">
+            <h3>부모님 컨디션 &amp; 상비약</h3>
+            <ul class="check-items">
+              <li><label><input type="checkbox" data-id="e1"><span>상비약 (소화제, 지사제, 진통제, 밴드, 모기기피제)</span></label></li>
+              <li><label><input type="checkbox" data-id="e2"><span>어른들 평소 복용하시는 혈압·당뇨 등 처방약 넉넉히</span></label></li>
+              <li><label><input type="checkbox" data-id="e3"><span><strong>샤워기 필터 1~2개</strong> (베트남 석회수·수질 대비)</span></label></li>
+              <li><label><input type="checkbox" data-id="e4"><span>보조배터리 (기내 반입 필수) · 멀티 충전선 · 로밍/eSIM</span></label></li>
+              <li><label><input type="checkbox" data-id="e5"><span>물티슈 · 손소독제 · 목베개 (월요일 밤 귀국 비행기용)</span></label></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap">나트랑 · 판랑 가족여행 안내서 (2026.12.18 – 12.22)</div>
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'nhatrang_family_checklist_v3';
+    const boxes = document.querySelectorAll('#packing input[type="checkbox"]');
+    const bar = document.getElementById('progress-bar');
+    const txt = document.getElementById('progress-text');
+
+    function render() {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+      let done = 0;
+      boxes.forEach(cb => {
+        cb.checked = Boolean(saved[cb.dataset.id]);
+        if (cb.checked) done++;
+        cb.nextElementSibling.classList.toggle('is-done', cb.checked);
+      });
+      const total = boxes.length;
+      const pct = total ? Math.round((done / total) * 100) : 0;
+      bar.style.width = pct + '%';
+      txt.textContent = `준비 완료 ${done} / ${total} (${pct}%)`;
+    }
+
+    boxes.forEach(cb => {
+      cb.addEventListener('change', () => {
+        let saved = {};
+        try { saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) {}
+        saved[cb.dataset.id] = cb.checked;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+        render();
+      });
+    });
+
+    function resetChecklist() {
+      localStorage.removeItem(STORAGE_KEY);
+      render();
+    }
+
+    render();
+
+    /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
+    (function initScheduleAndMap() {
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v2';
+      const scheduleSec = document.getElementById('schedule');
+      const mapEl = document.getElementById('route-map');
+      const stopsEl = document.getElementById('route-stops');
+      const fitBtn = document.getElementById('route-fit-btn');
+      const gmapDirEl = document.getElementById('route-gmap-dir');
+      const tabBtns = document.querySelectorAll('.route-tab');
+      const dayBlocks = document.querySelectorAll('.day-block[data-day]');
+      const editBtn = document.getElementById('btn-edit-schedule');
+      const resetBtn = document.getElementById('btn-reset-schedule');
+      const shareBtn = document.getElementById('btn-share-url');
+      const pickBanner = document.getElementById('map-pick-banner');
+      const cancelPickBtn = document.getElementById('btn-cancel-pick');
+
+      const HOTEL = {
+        kind: 'hotel',
+        name: '빈펄 비치프런트 나트랑',
+        label: '숙소',
+        coords: [12.2333, 109.1972],
+        q: 'Vinpearl+Beachfront+Nha+Trang',
+        focus: true
+      };
+
+      const PLACE_CATALOG = [
+        { group: '가볼 만한 명소', name: '아이리조트 머드 스파 (I-Resort)', coords: [12.2718, 109.1748], q: 'I-Resort+Nha+Trang', move: '까이강 북쪽 · 그랩 15분' },
+        { group: '가볼 만한 명소', name: '빈원더스 나트랑 (케이블카 선착장)', coords: [12.2019, 109.2149], q: 'VinWonders+Nha+Trang+Cable+Car', move: '남쪽 선착장 · 그랩 10분' },
+        { group: '가볼 만한 명소', name: '국립 해양박물관', coords: [12.2114, 109.2139], q: 'Institute+of+Oceanography+Nha+Trang', move: '시내 남쪽 · 그랩 10분' },
+        { group: '가볼 만한 명소', name: '알렉산더 예르생 박물관', coords: [12.2515, 109.1960], q: 'Alexandre+Yersin+Museum+Nha+Trang', move: '숙소 북쪽 · 그랩 5분' },
+        { group: '가볼 만한 명소', name: '스카이라이트 나트랑 (Skylight)', coords: [12.2434, 109.1958], q: 'Skylight+Nha+Trang+38+Tran+Phu', move: '숙소 북쪽 · 도보 12분' },
+        { group: '가볼 만한 명소', name: '혼땀섬 머드 스파 (혼땀 선착장)', coords: [12.2030, 109.2130], q: 'Hon+Tam+Port+Nha+Trang', move: '남쪽 선착장 · 그랩 10분' },
+        { group: '가볼 만한 명소', name: '롱선사', coords: [12.2436, 109.1856], q: 'Long+Son+Pagoda+Nha+Trang', move: '시내 서쪽 · 그랩 10분' },
+        { group: '가볼 만한 명소', name: '나트랑 대성당', coords: [12.2420, 109.1939], q: 'Nha+Trang+Cathedral', move: '시내 중심 · 그랩 5분' },
+        { group: '가볼 만한 명소', name: '담시장 (Chợ Đầm)', coords: [12.2539, 109.1917], q: 'Dam+Market+Nha+Trang', move: '시내 북쪽 · 그랩 7분' },
+        { group: '가볼 만한 명소', name: '포나가르 참탑', coords: [12.2653, 109.1956], q: 'Po+Nagar+Cham+Towers+Nha+Trang', move: '까이강 북쪽 · 그랩 10분' },
+        { group: '가볼 만한 명소', name: '혼총 곶 (Hòn Chồng)', coords: [12.2728, 109.2064], q: 'Hon+Chong+Promontory+Nha+Trang', move: '북동 해안 · 그랩 12분' },
+        { group: '가볼 만한 명소', name: '빈히 베이 · 항라이', coords: [11.7370, 109.2400], q: 'Hang+Rai+Ninh+Thuan', move: '남부 해안 · 차량 1시간 30분' },
+        { group: '가볼 만한 명소', name: '판랑 사막 (무이딘 사구)', coords: [11.4070, 109.0060], q: 'Mui+Dinh+Sand+Dunes+Ninh+Thuan', move: '판랑 남부 · 차량 1시간 40분' },
+        { group: '가볼 만한 명소', name: '나트랑 야시장', coords: [12.2396, 109.1958], q: 'Nha+Trang+Night+Market', move: '숙소 도보 5분' },
+        { group: '맛집 · 쇼핑', name: '안토이 2호점 (Ăn Thôi)', coords: [12.2385, 109.1930], q: 'An+Thoi+64C+Nguyen+Thi+Minh+Khai+Nha+Trang', move: '숙소 도보 4~5분' },
+        { group: '맛집 · 쇼핑', name: '목식당 (Mộc Seafood)', coords: [12.2415, 109.1908], q: 'Moc+Seafood+Nha+Trang', move: '숙소 그랩 5분' },
+        { group: '맛집 · 쇼핑', name: '씀모이가든 (Xóm Mới Garden)', coords: [12.2440, 109.1890], q: 'Xom+Moi+Garden+Nha+Trang', move: '숙소 그랩 7분' },
+        { group: '맛집 · 쇼핑', name: '코스타 씨푸드 (Costa Seafood)', coords: [12.2447, 109.1961], q: 'Costa+Seafood+Nha+Trang', move: '숙소 북쪽 · 그랩 4분' },
+        { group: '맛집 · 쇼핑', name: '넴느엉 당반꾸엔', coords: [12.2574, 109.1904], q: 'Nem+Nuong+Dang+Van+Quyen+16+Lan+Ong+Nha+Trang', move: '담시장 도보 5분' },
+        { group: '맛집 · 쇼핑', name: '롯데마트 골드코스트점', coords: [12.2478, 109.1950], q: 'Lotte+Mart+Gold+Coast+Nha+Trang', move: '숙소 북쪽 · 그랩 4분' },
+        { group: '추천 카페', name: '루이지애나 브루하우스', coords: [12.2313, 109.1987], q: 'Louisiane+Brewhouse+Nha+Trang', move: '숙소 해변 도보 3분' },
+        { group: '추천 카페', name: '혼총 해안 카페', coords: [12.2728, 109.2064], q: 'Hon+Chong+Center+Nha+Trang', move: '혼총 곶 바로 앞' },
+        { group: '추천 카페', name: '콩카페 (23 Nguyễn Chánh)', coords: [12.2455, 109.1933], q: 'Cong+Caphe+23+Nguyen+Chanh+Nha+Trang', move: '롯데마트 도보 3분' },
+        { group: '추천 카페', name: '루남 비스트로 (RuNam Bistro)', coords: [12.2451, 109.1958], q: 'RuNam+Bistro+Nha+Trang', move: '코스타 바로 옆' }
+      ];
+
+      const DEFAULT_SCHEDULE = {
+        1: [
+          {
+            id: 'd1-1', time: '11:30',
+            title: '깜라인 공항(CXR) 도착 후 숙소 이동',
+            descHtml: '입국 수속 후 7인승 이상 그랩 또는 사전 예약 차량으로 시내 빈펄 비치프런트로 이동.',
+            move: '남→북 해안도로 · 차량 약 45~50분',
+            stops: [
+              { kind: 'airport', name: '깜라인 공항(CXR)', coords: [11.9980, 109.2190], q: 'Cam+Ranh+International+Airport', focus: false, dashedAfter: true },
+              { kind: 'hotel', name: '빈펄 비치프런트 나트랑', label: '숙소(짐 보관)', coords: [12.2333, 109.1972], q: 'Vinpearl+Beachfront+Nha+Trang', focus: true, chipLabel: '빈펄 비치프런트 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd1-2', time: '12:45',
+            title: '호텔 짐 보관 후 첫 점심 (안토이 2호점)',
+            descHtml: '체크인 전까지 짐을 맡기고, 숙소 바로 뒤편 <strong>안토이 2호점(64C Nguyễn Thị Minh Khai)</strong>에서 쌀국수·반쎄오·분짜로 식사.',
+            move: '숙소에서 도보 4~5분',
+            stops: [
+              { name: '안토이 2호점', coords: [12.2385, 109.1930], q: 'An+Thoi+64C+Nguyen+Thi+Minh+Khai+Nha+Trang', focus: true, chipLabel: '안토이 2호점 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd1-3', time: '14:30',
+            title: '체크인 휴식 및 해변 티타임 (루이지애나 브루하우스)',
+            descHtml: '방 배정 후 잠시 쉬고, 호텔 남쪽 해변 산책로를 따라 걸어 <strong>루이지애나 브루하우스</strong>에서 바다 보며 망고 스무디·커피.',
+            move: '숙소에서 해변 도보 3분',
+            stops: [
+              { name: '루이지애나 브루하우스', coords: [12.2313, 109.1987], q: 'Louisiane+Brewhouse+Nha+Trang', focus: true, chipLabel: '루이지애나 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd1-4', time: '18:30',
+            title: '저녁 식사 (목식당) 및 야시장 산책',
+            descHtml: '서쪽 <strong>목식당(74 Hồng Bàng)</strong>에서 해산물 식사 후, 숙소 앞 <strong>나트랑 야시장</strong> 구경 및 1일 1마사지.',
+            move: '숙소↔목식당 그랩 4~5분 (약 1.2km)',
+            stops: [
+              { name: '목식당', coords: [12.2415, 109.1908], q: 'Moc+Seafood+Nha+Trang', focus: true, chipLabel: '목식당 지도 ↗' },
+              { name: '나트랑 야시장', coords: [12.2396, 109.1958], q: 'Nha+Trang+Night+Market', focus: true, chipLabel: '나트랑 야시장 지도 ↗' }
+            ]
+          }
+        ],
+        2: [
+          {
+            id: 'd2-1', time: '07:00',
+            title: '호텔 조식 및 사막 준비물 챙기기',
+            descHtml: '선글라스, 턱끈 있는 모자, 얇은 겉옷, 여분 비닐봉지(모래 털기용) 지참.',
+            move: '', stops: []
+          },
+          {
+            id: 'd2-2', time: '08:00',
+            title: '단독 차량으로 남쪽 판랑 출발',
+            descHtml: '5인 프라이빗 차량(7~16인승)으로 이동하므로 부모님 컨디션에 맞춰 차 안에서 편히 쉬실 수 있습니다.',
+            move: '남쪽 해안도로 · 편도 약 1시간 40분', stops: []
+          },
+          {
+            id: 'd2-3', time: '10:00',
+            title: '빈히 베이 해안 절벽 & 항라이(Hang Rái)',
+            descHtml: '산호 바위 해변과 에메랄드빛 바다 감상. 도보 동선이 짧아 부모님 만족도가 높습니다.',
+            move: '',
+            stops: [
+              { name: '빈히 베이 · 항라이', coords: [11.7370, 109.2400], q: 'Hang+Rai+Ninh+Thuan', focus: true, chipLabel: '항라이 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd2-4', time: '11:40',
+            title: '양떼 목장·포도 농장 & 현지 점심',
+            descHtml: '가볍게 들러 사진 촬영 후 빈히 베이 인근 해산물·로컬 식당에서 점심 식사.',
+            move: '', stops: []
+          },
+          {
+            id: 'd2-5', time: '14:30',
+            title: '판랑 사막 (무이딘 / 남끄엉 사구) 지프차 체험',
+            descHtml: '오후 햇볕이 부드러워지는 시간대에 <strong>지프차</strong>로 모래 능선까지 올라가 가족사진을 남깁니다.',
+            move: '',
+            stops: [
+              { name: '판랑 사막 (무이딘 사구)', coords: [11.4070, 109.0060], q: 'Mui+Dinh+Sand+Dunes+Ninh+Thuan', focus: true, chipLabel: '판랑 사막 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd2-6', time: '18:00',
+            title: '숙소 복귀 후 저녁(씀모이가든) & 마사지',
+            descHtml: '모래 씻어낸 뒤 숙소에서 차로 7분 거리 <strong>씀모이가든</strong>(또는 한식/BBQ)으로 식사 후 전신 마사지.',
+            move: '',
+            stops: [
+              { name: '씀모이가든', coords: [12.2440, 109.1890], q: 'Xom+Moi+Garden+Nha+Trang', focus: true, dashedBefore: true, chipLabel: '씀모이가든 지도 ↗' }
+            ]
+          }
+        ],
+        3: [
+          {
+            id: 'd3-1', time: '09:20',
+            title: '호텔 출발 → 롱선사 (가장 서쪽부터 시작)',
+            descHtml: '아침 기온이 선선할 때 먼저 들릅니다. 장인·장모님은 아래 본당 위주로 둘러보시고, 체력 되시는 분만 백불상 계단을 오르시면 좋습니다.',
+            move: '숙소→롱선사 서쪽 약 3.5km · 그랩 10분',
+            stops: [
+              { name: '롱선사', coords: [12.2436, 109.1856], q: 'Long+Son+Pagoda+Nha+Trang', focus: true, chipLabel: '롱선사 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd3-2', time: '10:30',
+            title: '나트랑 대성당 (롱선사 바로 동쪽)',
+            descHtml: '일요일 오전 9:30 미사가 마무리될 무렵 도착해 한산한 마당과 석조 성당 외관을 관람합니다. (어깨·무릎 가리는 복장 권장)',
+            move: '롱선사→대성당 동쪽 1.4km · 그랩 4분',
+            stops: [
+              { name: '나트랑 대성당', coords: [12.2420, 109.1939], q: 'Nha+Trang+Cathedral', focus: true, chipLabel: '대성당 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd3-3', time: '11:15',
+            title: '담시장(Chợ Đầm) & 원조 넴느엉 점심',
+            descHtml: '대성당에서 북쪽으로 올라가 활기찬 오전 시장을 구경한 뒤, 바로 옆 골목의 <strong>넴느엉 당반꾸엔(16 Lãn Ông)</strong>에서 점심 식사.',
+            move: '대성당→담시장 북쪽 1.7km · 그랩 5분 / 당반꾸엔 도보 5분',
+            stops: [
+              { name: '담시장', coords: [12.2539, 109.1917], q: 'Dam+Market+Nha+Trang', focus: true, chipLabel: '담시장 지도 ↗' },
+              { name: '넴느엉 당반꾸엔', coords: [12.2574, 109.1904], q: 'Nem+Nuong+Dang+Van+Quyen+16+Lan+Ong+Nha+Trang', focus: true, chipLabel: '당반꾸엔 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd3-4', time: '14:00',
+            title: '까이강 건너 포나가르 참탑 관람',
+            descHtml: '담시장에서 북쪽 다리(Xóm Bóng)를 건너 참파 왕국 붉은 벽돌 유적과 강·바다 뷰를 감상합니다 (약 35분 소요).',
+            move: '담시장→포나가르 북쪽 3.5km · 그랩 8~10분',
+            stops: [
+              { name: '포나가르 참탑', coords: [12.2653, 109.1956], q: 'Po+Nagar+Cham+Towers+Nha+Trang', focus: true, chipLabel: '포나가르 참탑 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd3-5', time: '15:10',
+            title: '혼총 곶(Hòn Chồng) & 바닷가 카페 휴식',
+            descHtml: '참탑에서 북동쪽 해안으로 조금만 이동하면 나오는 기암괴석 명소. 바로 앞 <strong>혼총 해안 카페</strong>에서 바다 보며 오후 휴식.',
+            move: '포나가르→혼총 북동쪽 2km · 그랩 5분',
+            stops: [
+              { name: '혼총 곶 · 해안 카페', coords: [12.2728, 109.2064], q: 'Hon+Chong+Promontory+Nha+Trang', focus: true, chipLabel: '혼총 곶 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd3-6', time: '18:00',
+            title: '해안도로 따라 남하 → 가족 만찬',
+            descHtml: '해안도로(Phạm Văn Đồng → Trần Phú)를 타고 숙소 쪽으로 내려오며 <strong>코스타 씨푸드(32-34 Trần Phú)</strong>에서 마지막 밤 만찬 후 숙소 복귀.',
+            move: '혼총→코스타 해안길 4.5km · 그랩 10분',
+            stops: [
+              { name: '코스타 씨푸드', coords: [12.2447, 109.1961], q: 'Costa+Seafood+Nha+Trang', focus: true, chipLabel: '코스타 씨푸드 지도 ↗' }
+            ]
+          }
+        ],
+        4: [
+          {
+            id: 'd4-1', time: '09:30',
+            title: '여유로운 조식 및 해변·수영장',
+            descHtml: '오전 짐 정리 후 체크아웃 준비.',
+            move: '', stops: []
+          },
+          {
+            id: 'd4-2', time: '12:00',
+            title: '체크아웃 (방 1개 레이트 체크아웃 or 짐 보관)',
+            descHtml: '어른들이 낮에 쉴 공간이 필요하면 방 1개만 18시까지 연장하거나, 호텔 벨데스크에 캐리어를 맡기고 이동.',
+            move: '', stops: []
+          },
+          {
+            id: 'd4-3', time: '12:30',
+            title: '점심 & 롯데마트 골드코스트점 · 카페 몰아보기',
+            descHtml: '숙소에서 북쪽으로 차 4분 거리인 <strong>롯데마트 골드코스트</strong>에서 정찰제 기념품 쇼핑 → 바로 옆 골목 <strong>콩카페(23 Nguyễn Chánh)</strong>·<strong>루남 비스트로(32-34 Trần Phú)</strong>까지 도보로 한 번에 해결.',
+            move: '숙소→롯데마트 북쪽 1.8km · 그랩 4분',
+            stops: [
+              { name: '롯데마트 골드코스트', coords: [12.2478, 109.1950], q: 'Lotte+Mart+Gold+Coast+Nha+Trang', focus: true, chipLabel: '롯데마트 지도 ↗' },
+              { name: '콩카페', coords: [12.2455, 109.1933], q: 'Cong+Caphe+23+Nguyen+Chanh+Nha+Trang', focus: true, chipLabel: '콩카페 지도 ↗' },
+              { name: '루남 비스트로', coords: [12.2451, 109.1958], q: 'RuNam+Bistro+Nha+Trang', focus: true, chipLabel: '루남 비스트로 지도 ↗' }
+            ]
+          },
+          {
+            id: 'd4-4', time: '16:30',
+            title: '마무리 마사지 (90~120분) + 샤워',
+            descHtml: '<strong>짐 보관·샤워·공항 드랍 패키지</strong>가 있는 시내 마사지샵을 예약해 두시면 비행 전 개운하게 씻고 바로 공항으로 갈 수 있습니다.',
+            move: '', stops: []
+          },
+          {
+            id: 'd4-5', time: '19:30',
+            title: '깜라인 공항(CXR) 이동 및 출국',
+            descHtml: '시내에서 남쪽 공항까지 차로 45~50분(국제선 출발 2시간 30분~3시간 전 도착 권장). <strong>12.22(화) 새벽 한국 도착</strong>.',
+            move: '',
+            stops: [
+              { kind: 'airport', name: '깜라인 공항(CXR)', coords: [11.9980, 109.2190], q: 'Cam+Ranh+International+Airport', focus: false, dashedBefore: true, chipLabel: '깜라인 공항 지도 ↗' }
+            ]
+          }
+        ]
+      };
+
+      function clone(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function escHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function encodePlan(data) {
+        const json = JSON.stringify(data);
+        const bytes = new TextEncoder().encode(json);
+        let bin = '';
+        bytes.forEach(b => { bin += String.fromCharCode(b); });
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function decodePlan(encoded) {
+        try {
+          let b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+          while (b64.length % 4) b64 += '=';
+          const bin = atob(b64);
+          const bytes = new Uint8Array(bin.length);
+          for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          const parsed = JSON.parse(new TextDecoder().decode(bytes));
+          if (parsed && parsed[1] && parsed[2] && parsed[3] && parsed[4]) return parsed;
+        } catch (e) {}
+        return null;
+      }
+
+      function loadSchedule() {
+        const hash = window.location.hash || '';
+        const m = hash.match(/plan=([A-Za-z0-9_-]+)/);
+        if (m) {
+          const fromHash = decodePlan(m[1]);
+          if (fromHash) {
+            try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(fromHash)); } catch (e) {}
+            return fromHash;
+          }
+        }
+        try {
+          const saved = JSON.parse(localStorage.getItem(SCHEDULE_KEY) || 'null');
+          if (saved && saved[1] && saved[2] && saved[3] && saved[4]) return saved;
+        } catch (e) {}
+        return clone(DEFAULT_SCHEDULE);
+      }
+
+      let schedule = loadSchedule();
+      let activeDay = 1;
+      let isEditing = false;
+      let pickCallback = null;
+      let pickPreviewMarker = null;
+
+      function isModified() {
+        return JSON.stringify(schedule) !== JSON.stringify(DEFAULT_SCHEDULE);
+      }
+
+      function saveSchedule() {
+        try { localStorage.setItem(SCHEDULE_KEY, JSON.stringify(schedule)); } catch (e) {}
+        updateToolsUI();
+      }
+
+      function updateToolsUI() {
+        resetBtn.style.display = isModified() ? 'inline-block' : 'none';
+        editBtn.classList.toggle('is-active', isEditing);
+        editBtn.textContent = isEditing ? '편집 완료' : '삭제 / 편집';
+        scheduleSec.classList.toggle('is-editing', isEditing);
+      }
+
+      function sortByTime(items) {
+        return items.sort((a, b) => {
+          const ta = /^\d{1,2}:\d{2}$/.test(a.time || '') ? a.time.padStart(5, '0') : '99:99';
+          const tb = /^\d{1,2}:\d{2}$/.test(b.time || '') ? b.time.padStart(5, '0') : '99:99';
+          return ta.localeCompare(tb);
+        });
+      }
+
+      /* Map Initialization */
+      const hasLeaflet = Boolean(mapEl && typeof L !== 'undefined');
+      let map = null;
+      let layerGroup = null;
+      let currentMarkers = [];
+      let currentFocusBounds = null;
+
+      if (hasLeaflet) {
+        map = L.map(mapEl, { scrollWheelZoom: true });
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+          attribution: 'Tiles &copy; Esri',
+          maxZoom: 18
+        }).addTo(map);
+        layerGroup = L.layerGroup().addTo(map);
+
+        map.on('click', e => {
+          if (!pickCallback) return;
+          const coords = [Number(e.latlng.lat.toFixed(5)), Number(e.latlng.lng.toFixed(5))];
+          const cb = pickCallback;
+          stopMapPick();
+          cb(coords);
+        });
+      } else if (mapEl) {
+        mapEl.innerHTML = '<div class="route-fallback">오프라인 상태에서는 지도를 불러올 수 없습니다. 아래 일정의 <strong>지도 ↗</strong> 칩 또는 구글 지도 링크를 이용해 주세요.</div>';
+      }
+
+      function startMapPick(cb) {
+        if (!hasLeaflet) return;
+        pickCallback = cb;
+        pickBanner.classList.add('is-open');
+        mapEl.classList.add('is-picking');
+        mapEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      function stopMapPick() {
+        pickCallback = null;
+        pickBanner.classList.remove('is-open');
+        mapEl.classList.remove('is-picking');
+        if (pickPreviewMarker && map) {
+          map.removeLayer(pickPreviewMarker);
+          pickPreviewMarker = null;
+        }
+      }
+
+      cancelPickBtn.addEventListener('click', stopMapPick);
+
+      function makeIcon(stop) {
+        const cls = stop.kind === 'hotel' ? 'is-hotel' : (stop.kind === 'airport' ? 'is-airport' : '');
+        const text = stop.kind === 'hotel' && stop.badge === '1' ? '1·숙소' : stop.badge;
+        return L.divIcon({
+          className: '',
+          html: `<div class="pin-marker ${cls}">${escHtml(text)}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [0, 0],
+          popupAnchor: [0, -16]
+        });
+      }
+
+      function fitDayBounds() {
+        if (map && currentFocusBounds) {
+          map.fitBounds(currentFocusBounds, { padding: [36, 36], maxZoom: 15 });
+        }
+      }
+
+      function buildDayRoute(dayNum) {
+        const items = schedule[dayNum] || [];
+        const rawStops = [];
+        items.forEach(item => {
+          (item.stops || []).forEach(s => {
+            if (Array.isArray(s.coords) && s.coords.length === 2) {
+              rawStops.push({
+                kind: s.kind || 'spot',
+                name: s.name || item.title,
+                label: s.label || s.name || item.title,
+                time: item.time || '',
+                coords: s.coords,
+                q: s.q || `${s.coords[0]},${s.coords[1]}`,
+                focus: s.focus !== false,
+                dashedBefore: Boolean(s.dashedBefore),
+                dashedAfter: Boolean(s.dashedAfter)
+              });
+            }
+          });
+        });
+
+        const stops = [];
+        const hasHotelFirst = rawStops.some(s => s.kind === 'hotel');
+        if (!hasHotelFirst) {
+          stops.push({
+            ...HOTEL,
+            badge: '숙소',
+            time: dayNum === 4 ? '체크아웃 출발' : '숙소 출발'
+          });
+        }
+
+        let seq = 1;
+        rawStops.forEach(s => {
+          let badge = '';
+          if (s.kind === 'airport') {
+            badge = '✈';
+          } else {
+            badge = String(seq++);
+          }
+          stops.push({ ...s, badge });
+        });
+
+        const segments = [];
+        for (let i = 0; i < stops.length - 1; i++) {
+          const dashed = Boolean(stops[i].dashedAfter || stops[i + 1].dashedBefore);
+          segments.push({ from: i, to: i + 1, dashed });
+        }
+
+        const hotelIdx = stops.findIndex(s => s.kind === 'hotel');
+        const lastStop = stops[stops.length - 1];
+        if (hotelIdx >= 0 && stops.length > 2 && lastStop && lastStop.kind !== 'airport' && lastStop.kind !== 'hotel') {
+          segments.push({ from: stops.length - 1, to: hotelIdx, dashed: true });
+        }
+
+        const gmapPath = stops
+          .filter((s, idx) => !(dayNum === 1 && idx === 0 && s.kind === 'airport'))
+          .map(s => s.q);
+
+        return { stops, segments, gmapPath };
+      }
+
+      function renderMapDay(dayNum) {
+        const data = buildDayRoute(dayNum);
+
+        if (data.gmapPath.length >= 2) {
+          gmapDirEl.href = 'https://www.google.com/maps/dir/' + data.gmapPath.join('/');
+          gmapDirEl.style.display = 'inline';
+        } else if (data.gmapPath.length === 1) {
+          gmapDirEl.href = 'https://www.google.com/maps/search/?api=1&query=' + data.gmapPath[0];
+          gmapDirEl.style.display = 'inline';
+        } else {
+          gmapDirEl.style.display = 'none';
+        }
+
+        if (hasLeaflet) {
+          layerGroup.clearLayers();
+          currentMarkers = [];
+
+          data.segments.forEach(seg => {
+            const a = data.stops[seg.from].coords;
+            const b = data.stops[seg.to].coords;
+            L.polyline([a, b], {
+              color: seg.dashed ? '#9a5b32' : '#1d4e4f',
+              weight: seg.dashed ? 2.5 : 3.5,
+              opacity: seg.dashed ? 0.7 : 0.85,
+              dashArray: seg.dashed ? '6, 6' : null
+            }).addTo(layerGroup);
+          });
+
+          const focusCoords = [];
+          data.stops.forEach(stop => {
+            if (stop.focus) focusCoords.push(stop.coords);
+            const marker = L.marker(stop.coords, { icon: makeIcon(stop) }).addTo(layerGroup);
+            marker.bindPopup(
+              `<div class="map-pop-time">${escHtml(stop.time)}</div>` +
+              `<div class="map-pop-title">${escHtml(stop.name)}</div>` +
+              `<a class="map-pop-link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(stop.q).replace(/%2B/g, '+')}" target="_blank" rel="noopener">구글 지도 열기 ↗</a>`
+            );
+            currentMarkers.push(marker);
+          });
+
+          const boundsCoords = focusCoords.length ? focusCoords : data.stops.map(s => s.coords);
+          currentFocusBounds = boundsCoords.length ? L.latLngBounds(boundsCoords) : L.latLngBounds([HOTEL.coords]);
+          fitDayBounds();
+        }
+
+        stopsEl.innerHTML = '';
+        data.stops.forEach((stop, idx) => {
+          if (idx > 0) {
+            const arrow = document.createElement('span');
+            arrow.className = 'stop-arrow';
+            arrow.textContent = '→';
+            stopsEl.appendChild(arrow);
+          }
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          const pillCls = stop.kind === 'hotel' ? 'is-hotel' : (stop.kind === 'airport' ? 'is-airport' : '');
+          pill.className = `stop-pill ${pillCls}`;
+          pill.innerHTML = `<span class="stop-badge">${escHtml(stop.badge)}</span><span>${escHtml(stop.label || stop.name)}</span>`;
+          pill.addEventListener('click', () => {
+            if (!hasLeaflet) return;
+            stopsEl.querySelectorAll('.stop-pill').forEach(p => p.classList.remove('is-selected'));
+            pill.classList.add('is-selected');
+            map.setView(stop.coords, stop.kind === 'airport' ? 13 : 16, { animate: true });
+            if (currentMarkers[idx]) currentMarkers[idx].openPopup();
+          });
+          stopsEl.appendChild(pill);
+        });
+      }
+
+      function renderTimelineDay(dayNum) {
+        const ul = document.querySelector(`.timeline[data-day-list="${dayNum}"]`);
+        if (!ul) return;
+        const items = schedule[dayNum] || [];
+        ul.innerHTML = '';
+
+        if (!items.length) {
+          const empty = document.createElement('li');
+          empty.className = 'timeline-empty';
+          empty.style.display = 'block';
+          empty.textContent = '등록된 일정이 없습니다. 아래에서 새 일정을 추가해 보세요.';
+          ul.appendChild(empty);
+          return;
+        }
+
+        items.forEach(item => {
+          const li = document.createElement('li');
+          const chips = (item.stops || []).filter(s => s.chipLabel);
+          const hasFoot = Boolean(item.move || chips.length);
+
+          let footHtml = '';
+          if (hasFoot) {
+            const movePart = item.move ? `<span class="t-move">${escHtml(item.move)}</span>` : '';
+            const chipsPart = chips.length
+              ? `<span class="t-chips">${chips.map(c => `<a class="chip-link" href="https://www.google.com/maps/search/?api=1&query=${c.q}" target="_blank" rel="noopener">${escHtml(c.chipLabel)}</a>`).join('')}</span>`
+              : '';
+            footHtml = `<div class="t-foot">${movePart}${chipsPart}</div>`;
+          }
+
+          li.innerHTML =
+            `<div class="t-time">${escHtml(item.time || '--:--')}</div>` +
+            `<div>` +
+              `<div class="t-head-row">` +
+                `<div class="t-title">${escHtml(item.title)}</div>` +
+                `<button type="button" class="t-del-btn" data-del-id="${escHtml(item.id)}">삭제</button>` +
+              `</div>` +
+              (item.descHtml ? `<div class="t-desc">${item.descHtml}</div>` : '') +
+              footHtml +
+            `</div>`;
+
+          li.querySelector('.t-del-btn').addEventListener('click', () => {
+            schedule[dayNum] = (schedule[dayNum] || []).filter(it => it.id !== item.id);
+            saveSchedule();
+            renderTimelineDay(dayNum);
+            if (activeDay === dayNum) renderMapDay(dayNum);
+          });
+
+          ul.appendChild(li);
+        });
+      }
+
+      function buildCatalogOptionsHtml() {
+        const groups = {};
+        PLACE_CATALOG.forEach((p, idx) => {
+          if (!groups[p.group]) groups[p.group] = [];
+          groups[p.group].push({ ...p, idx });
+        });
+        let html = '<option value="">직접 입력하거나 아래 추천 장소에서 선택…</option>';
+        Object.keys(groups).forEach(g => {
+          html += `<optgroup label="${escHtml(g)}">`;
+          groups[g].forEach(p => {
+            html += `<option value="${p.idx}">${escHtml(p.name)}</option>`;
+          });
+          html += '</optgroup>';
+        });
+        return html;
+      }
+
+      function initAddForms() {
+        const optionsHtml = buildCatalogOptionsHtml();
+        [1, 2, 3, 4].forEach(dayNum => {
+          const wrap = document.querySelector(`.day-add-wrap[data-day-add="${dayNum}"]`);
+          if (!wrap) return;
+
+          wrap.innerHTML =
+            `<button type="button" class="add-toggle-btn">+ DAY 0${dayNum} 일정 추가</button>` +
+            `<form class="add-form">` +
+              `<div class="add-field">` +
+                `<label>추천 장소에서 바로 고르기 (선택 · 지도 자동 연동)</label>` +
+                `<select class="f-preset">${optionsHtml}</select>` +
+              `</div>` +
+              `<div class="add-grid">` +
+                `<div class="add-field">` +
+                  `<label>시간</label>` +
+                  `<input type="time" class="f-time" value="15:00" />` +
+                `</div>` +
+                `<div class="add-field">` +
+                  `<label>일정 제목 *</label>` +
+                  `<input type="text" class="f-title" placeholder="예: 아이리조트 머드 스파" required />` +
+                `</div>` +
+              `</div>` +
+              `<div class="add-field">` +
+                `<label>메모 / 설명 (선택)</label>` +
+                `<input type="text" class="f-desc" placeholder="예: 오후 휴식 겸 온천 머드 체험" />` +
+              `</div>` +
+              `<div class="add-field">` +
+                `<label>이동 메모 (선택)</label>` +
+                `<input type="text" class="f-move" placeholder="예: 숙소에서 그랩 15분" />` +
+              `</div>` +
+              `<div class="add-loc-row">` +
+                `<span class="add-loc-status">지도 위치 미지정 (지도 핀 없이 일정만 추가)</span>` +
+                `<div class="add-loc-btns">` +
+                  `<button type="button" class="route-reset-btn f-pick">지도에서 위치 찍기</button>` +
+                  `<button type="button" class="route-reset-btn f-clear-loc" style="display:none;">위치 지우기</button>` +
+                `</div>` +
+              `</div>` +
+              `<div class="add-actions">` +
+                `<button type="button" class="tool-btn f-cancel">취소</button>` +
+                `<button type="submit" class="btn-primary">일정 추가</button>` +
+              `</div>` +
+            `</form>`;
+
+          const toggleBtn = wrap.querySelector('.add-toggle-btn');
+          const form = wrap.querySelector('.add-form');
+          const presetEl = wrap.querySelector('.f-preset');
+          const timeEl = wrap.querySelector('.f-time');
+          const titleEl = wrap.querySelector('.f-title');
+          const descEl = wrap.querySelector('.f-desc');
+          const moveEl = wrap.querySelector('.f-move');
+          const locStatusEl = wrap.querySelector('.add-loc-status');
+          const pickBtn = wrap.querySelector('.f-pick');
+          const clearLocBtn = wrap.querySelector('.f-clear-loc');
+          const cancelBtn = wrap.querySelector('.f-cancel');
+
+          let pickedLoc = null;
+
+          function updateLocUI() {
+            if (pickedLoc) {
+              locStatusEl.textContent = `✓ 지도 위치 연결됨 (${pickedLoc.label})`;
+              locStatusEl.classList.add('has-loc');
+              clearLocBtn.style.display = 'inline-block';
+            } else {
+              locStatusEl.textContent = '지도 위치 미지정 (지도 핀 없이 일정만 추가)';
+              locStatusEl.classList.remove('has-loc');
+              clearLocBtn.style.display = 'none';
+            }
+          }
+
+          function resetForm() {
+            form.reset();
+            timeEl.value = '15:00';
+            pickedLoc = null;
+            updateLocUI();
+            stopMapPick();
+          }
+
+          toggleBtn.addEventListener('click', () => {
+            const opening = !form.classList.contains('is-open');
+            form.classList.toggle('is-open', opening);
+            if (!opening) stopMapPick();
+          });
+
+          cancelBtn.addEventListener('click', () => {
+            form.classList.remove('is-open');
+            resetForm();
+          });
+
+          presetEl.addEventListener('change', () => {
+            if (presetEl.value === '') {
+              pickedLoc = null;
+              updateLocUI();
+              return;
+            }
+            const p = PLACE_CATALOG[Number(presetEl.value)];
+            if (!p) return;
+            titleEl.value = p.name;
+            if (!moveEl.value) moveEl.value = p.move || '';
+            pickedLoc = {
+              name: p.name,
+              label: p.name,
+              coords: p.coords,
+              q: p.q
+            };
+            updateLocUI();
+          });
+
+          pickBtn.addEventListener('click', () => {
+            startMapPick(coords => {
+              const name = titleEl.value.trim() || '사용자 지정 위치';
+              pickedLoc = {
+                name,
+                label: `${coords[0].toFixed(4)}, ${coords[1].toFixed(4)}`,
+                coords,
+                q: `${coords[0]},${coords[1]}`
+              };
+              updateLocUI();
+              form.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            });
+          });
+
+          clearLocBtn.addEventListener('click', () => {
+            presetEl.value = '';
+            pickedLoc = null;
+            updateLocUI();
+          });
+
+          form.addEventListener('submit', e => {
+            e.preventDefault();
+            const title = titleEl.value.trim();
+            if (!title) return;
+            const time = timeEl.value.trim() || '12:00';
+            const desc = descEl.value.trim();
+            const move = moveEl.value.trim();
+
+            const stops = [];
+            if (pickedLoc) {
+              const placeName = pickedLoc.name === '사용자 지정 위치' ? title : pickedLoc.name;
+              const shortName = placeName.replace(/\s*\([^)]*\)\s*/g, '').trim() || placeName;
+              stops.push({
+                name: shortName,
+                coords: pickedLoc.coords,
+                q: pickedLoc.q,
+                focus: true,
+                chipLabel: `${shortName} 지도 ↗`
+              });
+            }
+
+            const newItem = {
+              id: 'u-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+              time,
+              title,
+              descHtml: desc ? escHtml(desc) : '',
+              move,
+              stops
+            };
+
+            schedule[dayNum] = sortByTime([...(schedule[dayNum] || []), newItem]);
+            saveSchedule();
+            renderTimelineDay(dayNum);
+            if (activeDay === dayNum) renderMapDay(dayNum);
+            form.classList.remove('is-open');
+            resetForm();
+          });
+        });
+      }
+
+      function selectDay(dayNum) {
+        activeDay = dayNum;
+        stopMapPick();
+
+        tabBtns.forEach(btn => {
+          const isCurrent = Number(btn.dataset.day) === dayNum;
+          btn.classList.toggle('is-active', isCurrent);
+          btn.setAttribute('aria-selected', isCurrent ? 'true' : 'false');
+        });
+
+        dayBlocks.forEach(block => {
+          block.classList.toggle('is-active', Number(block.dataset.day) === dayNum);
+        });
+
+        renderMapDay(dayNum);
+      }
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => selectDay(Number(btn.dataset.day)));
+      });
+
+      fitBtn.addEventListener('click', () => {
+        stopsEl.querySelectorAll('.stop-pill').forEach(p => p.classList.remove('is-selected'));
+        fitDayBounds();
+      });
+
+      editBtn.addEventListener('click', () => {
+        isEditing = !isEditing;
+        updateToolsUI();
+      });
+
+      resetBtn.addEventListener('click', () => {
+        if (!confirm('수정한 일정을 모두 지우고 처음 일정으로 되돌릴까요?')) return;
+        schedule = clone(DEFAULT_SCHEDULE);
+        try { localStorage.removeItem(SCHEDULE_KEY); } catch (e) {}
+        if (window.location.hash.includes('plan=')) {
+          history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+        [1, 2, 3, 4].forEach(renderTimelineDay);
+        renderMapDay(activeDay);
+        updateToolsUI();
+      });
+
+      shareBtn.addEventListener('click', async () => {
+        const base = window.location.origin === 'null'
+          ? window.location.href.split('#')[0]
+          : (window.location.origin + window.location.pathname + window.location.search);
+        const url = isModified() ? `${base}#plan=${encodePlan(schedule)}` : base;
+        try {
+          await navigator.clipboard.writeText(url);
+          const orig = shareBtn.textContent;
+          shareBtn.textContent = '링크 복사됨 ✓';
+          setTimeout(() => { shareBtn.textContent = orig; }, 1800);
+        } catch (e) {
+          window.prompt('아래 링크를 복사해 공유하세요:', url);
+        }
+      });
+
+      initAddForms();
+      [1, 2, 3, 4].forEach(renderTimelineDay);
+      updateToolsUI();
+      selectDay(1);
+    })();
+
+    /* Unified Places Tab Switcher */
+    (function initPlaceTabs() {
+      const tabs = document.querySelectorAll('.place-tab');
+      const panels = document.querySelectorAll('.place-panel');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          const target = tab.dataset.placeTab;
+          tabs.forEach(t => {
+            const active = t.dataset.placeTab === target;
+            t.classList.toggle('is-active', active);
+            t.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          panels.forEach(panel => {
+            panel.classList.toggle('is-active', panel.id === 'panel-' + target);
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
