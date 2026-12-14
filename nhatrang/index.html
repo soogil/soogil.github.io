@@ -1363,6 +1363,7 @@
         <div class="route-map-top">
           <div class="route-map-title" id="route-map-title">DAY 01 동선 지도</div>
           <div class="route-actions">
+            <button type="button" class="route-reset-btn" id="route-fit-btn">동선 가운데 맞춤</button>
             <a class="map-link" id="route-gmap-dir" href="#" target="_blank" rel="noopener">구글 지도 경로 보기 ↗</a>
           </div>
         </div>
@@ -2134,6 +2135,7 @@
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
       const stopsEl = document.getElementById('route-stops');
+      const fitBtn = document.getElementById('route-fit-btn');
       const gmapDirEl = document.getElementById('route-gmap-dir');
       const tabBtns = document.querySelectorAll('.route-tab');
       const dayBlocks = document.querySelectorAll('.day-block[data-day]');
@@ -3049,6 +3051,11 @@
 
       tabBtns.forEach(btn => {
         btn.addEventListener('click', () => selectDay(Number(btn.dataset.day)));
+      });
+
+      fitBtn.addEventListener('click', () => {
+        stopsEl.querySelectorAll('.stop-pill').forEach(p => p.classList.remove('is-selected'));
+        fitDayBounds();
       });
 
       editBtns.forEach(btn => {
