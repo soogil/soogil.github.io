@@ -1391,7 +1391,7 @@
         <div class="day-top">
           <div>
             <span class="day-label">DAY 02 · 12.19 (토)</span>
-            <h3>판랑 사막 · 포롱자라이 · 양떼목장 모닝 투어</h3>
+            <h3>판랑 사막 · 포롱자라이 모닝 투어</h3>
           </div>
           <button type="button" class="tool-btn js-edit-toggle">일정 수정</button>
         </div>
@@ -2294,7 +2294,7 @@
 
     /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
     (function initScheduleAndMap() {
-      const SCHEDULE_KEY = 'nhatrang_family_schedule_v6';
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v7';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
@@ -2413,54 +2413,45 @@
         ],
         2: [
           {
-            id: 'd2-1', time: '07:00',
+            id: 'd2-1', time: '07:30',
             title: '호텔 조식 및 사막 준비물 챙기기',
             descHtml: '여유롭게 조식 후 선글라스, 턱끈 있는 모자, 얇은 겉옷, 여분 비닐봉지(모래 털기용) 지참.',
             move: '', stops: []
           },
           {
-            id: 'd2-2', time: '08:00',
+            id: 'd2-2', time: '08:30',
             title: '단독 차량으로 남쪽 판랑 출발 (모닝 투어)',
             descHtml: '5인 프라이빗 차량(16인승 밴 추천)으로 이동해 부모님도 편하게 쉬며 내려갑니다.',
-            move: '나트랑 → 판랑 방면 · 약 1시간 30분', stops: []
+            move: '나트랑 → 판랑 시내 · 차량 약 1시간 45분', stops: []
           },
           {
-            id: 'd2-3', time: '09:30',
-            title: '양떼목장 관람 및 사진 촬영',
-            descHtml: '판랑으로 내려가는 길목에 들러 오전 선선한 기온에 가볍게 양떼목장 구경 및 사진 촬영.',
-            move: '체류 약 45~50분',
-            stops: [
-              { name: '양떼목장', coords: [11.7140, 108.9520], q: 'An+Hoa+Sheep+Field+Ninh+Thuan', focus: true, chipLabel: '양떼목장 위치 ↗' }
-            ]
-          },
-          {
-            id: 'd2-4', time: '10:50',
+            id: 'd2-3', time: '10:20',
             title: '포롱자라이 사원 (Po Klong Garai)',
             descHtml: '참파 왕국 붉은 벽돌 유적지 관람. 입구에서 <strong>전동 버기카</strong>를 이용하면 어른들도 계단 부담 없이 둘러보실 수 있습니다.',
-            move: '양떼목장 → 포롱자라이 차량 약 25분',
+            move: '체류 약 45~50분',
             stops: [
               { name: '포롱자라이 사원', coords: [11.6018, 108.9464], q: 'Po+Klong+Garai+Temple+Phan+Rang', focus: true, chipLabel: '포롱자라이 위치 ↗' }
             ]
           },
           {
-            id: 'd2-5', time: '12:00',
+            id: 'd2-4', time: '11:30',
             title: '판랑 현지 점심 식사 & 카페 휴식',
-            descHtml: '한낮 직사광선을 피해 판랑 시내 로컬 식당에서 점심 식사 후 잠시 휴식.',
+            descHtml: '한낮 직사광선을 피해 판랑 시내 로컬 식당에서 점심 식사 후 여유롭게 휴식.',
             move: '', stops: []
           },
           {
-            id: 'd2-6', time: '13:45',
+            id: 'd2-5', time: '13:15',
             title: '판랑 사막 (무이딘 / 남끄엉 사구) 지프차 체험',
-            descHtml: '오후 햇볕이 부드러워지는 시간대에 <strong>지프차</strong>로 모래 능선까지 올라가 가족 스냅 촬영 및 모래썰매 체험 (약 1시간 30분).',
+            descHtml: '<strong>지프차</strong>로 모래 능선까지 올라가 가족 스냅 촬영 및 모래썰매 체험 (약 1시간 30분).',
             move: '투어 종료 후 나트랑 복귀 · 차량 약 1시간 50분',
             stops: [
               { name: '판랑 사막 (무이딘 사구)', coords: [11.4070, 109.0060], q: 'Mui+Dinh+Sand+Dunes+Ninh+Thuan', focus: true, chipLabel: '판랑 사막 위치 ↗' }
             ]
           },
           {
-            id: 'd2-7', time: '17:45',
-            title: '숙소 복귀 후 저녁(씀모이가든) & 마사지',
-            descHtml: '모래 씻어낸 뒤 숙소에서 차로 7분 거리 <strong>씀모이가든</strong>(또는 한식/BBQ)으로 식사 후 전신 마사지.',
+            id: 'd2-6', time: '16:45',
+            title: '숙소 복귀 후 휴식 → 저녁(씀모이가든) & 마사지',
+            descHtml: '모래 씻어내고 잠시 쉰 뒤 숙소에서 차로 7분 거리 <strong>씀모이가든</strong>(또는 한식/BBQ)으로 저녁 식사 및 전신 마사지.',
             move: '숙소에서 그랩 7분',
             stops: [
               { name: '씀모이가든', coords: [12.2440, 109.1890], q: 'Xom+Moi+Garden+Nha+Trang', focus: true, dashedBefore: true, chipLabel: '씀모이가든 위치 ↗' }
