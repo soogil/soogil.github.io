@@ -1356,14 +1356,9 @@
 
     <!-- 01. 일정 -->
     <section id="schedule">
-      <div class="sec-head-row">
-        <div class="sec-head">
-          <span class="sec-num">01 / ITINERARY</span>
-          <h2>여행 일정</h2>
-        </div>
-        <div class="schedule-tools">
-          <button type="button" class="tool-btn is-danger" id="btn-reset-schedule" style="display:none;">기본 일정 복원</button>
-        </div>
+      <div class="sec-head">
+        <span class="sec-num">01 / ITINERARY</span>
+        <h2>여행 일정</h2>
       </div>
 
       <div class="day-tabs-bar" role="tablist" aria-label="일차 선택">
@@ -2304,7 +2299,6 @@
       const tabBtns = document.querySelectorAll('.route-tab');
       const dayBlocks = document.querySelectorAll('.day-block[data-day]');
       const editBtns = document.querySelectorAll('.js-edit-toggle');
-      const resetBtn = document.getElementById('btn-reset-schedule');
       const pickBanner = document.getElementById('map-pick-banner');
       const cancelPickBtn = document.getElementById('btn-cancel-pick');
 
@@ -2590,19 +2584,13 @@
         return div.textContent || div.innerText || '';
       }
 
-      function isModified() {
-        return JSON.stringify(schedule) !== JSON.stringify(DEFAULT_SCHEDULE);
-      }
-
       function saveSchedule(syncRemote) {
         const json = JSON.stringify(schedule);
         try { localStorage.setItem(SCHEDULE_KEY, json); } catch (e) {}
         if (syncRemote !== false) TripSync.push({ scheduleJson: json });
-        updateToolsUI();
       }
 
       function updateToolsUI() {
-        resetBtn.style.display = isModified() ? 'inline-block' : 'none';
         editBtns.forEach(btn => {
           btn.classList.toggle('is-active', isEditing);
           btn.textContent = isEditing ? '수정 완료' : '일정 수정';
@@ -3248,16 +3236,6 @@
           }
           updateToolsUI();
         });
-      });
-
-      resetBtn.addEventListener('click', () => {
-        if (!confirm('수정한 일정을 모두 지우고 처음 일정으로 되돌릴까요?')) return;
-        schedule = clone(DEFAULT_SCHEDULE);
-        try { localStorage.removeItem(SCHEDULE_KEY); } catch (e) {}
-        TripSync.push({ scheduleJson: JSON.stringify(schedule) });
-        [1, 2, 3, 4].forEach(renderTimelineDay);
-        renderMapDay(activeDay);
-        updateToolsUI();
       });
 
       TripSync.on('schedule', remoteSchedule => {
