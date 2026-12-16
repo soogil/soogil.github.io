@@ -2021,8 +2021,8 @@
               setStatus('online', '실시간 공유');
               if (!snap.exists) return;
               const data = snap.data() || {};
-              if (data.scheduleJson && handlers.schedule) {
-                try { handlers.schedule(JSON.parse(data.scheduleJson)); } catch (e) {}
+              if (data.scheduleV9Json && handlers.schedule) {
+                try { handlers.schedule(JSON.parse(data.scheduleV9Json)); } catch (e) {}
               }
               if (data.packingCatsJson && handlers.packingCats) {
                 try { handlers.packingCats(JSON.parse(data.packingCatsJson)); } catch (e) {}
@@ -2289,7 +2289,7 @@
 
     /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
     (function initScheduleAndMap() {
-      const SCHEDULE_KEY = 'nhatrang_family_schedule_v8';
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v9';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
@@ -2587,7 +2587,7 @@
       function saveSchedule(syncRemote) {
         const json = JSON.stringify(schedule);
         try { localStorage.setItem(SCHEDULE_KEY, json); } catch (e) {}
-        if (syncRemote !== false) TripSync.push({ scheduleJson: json });
+        if (syncRemote !== false) TripSync.push({ scheduleV9Json: json });
       }
 
       function updateToolsUI() {
