@@ -2021,8 +2021,8 @@
               setStatus('online', '실시간 공유');
               if (!snap.exists) return;
               const data = snap.data() || {};
-              if (data.scheduleV9Json && handlers.schedule) {
-                try { handlers.schedule(JSON.parse(data.scheduleV9Json)); } catch (e) {}
+              if (data.scheduleV10Json && handlers.schedule) {
+                try { handlers.schedule(JSON.parse(data.scheduleV10Json)); } catch (e) {}
               }
               if (data.packingCatsJson && handlers.packingCats) {
                 try { handlers.packingCats(JSON.parse(data.packingCatsJson)); } catch (e) {}
@@ -2289,7 +2289,7 @@
 
     /* Unified Day 1-4 Schedule Editor + Live Synced Route Map */
     (function initScheduleAndMap() {
-      const SCHEDULE_KEY = 'nhatrang_family_schedule_v9';
+      const SCHEDULE_KEY = 'nhatrang_family_schedule_v10';
       const scheduleSec = document.getElementById('schedule');
       const mapEl = document.getElementById('route-map');
       const mapTitleEl = document.getElementById('route-map-title');
@@ -2444,12 +2444,24 @@
           },
           {
             id: 'd2-6', time: '15:30',
-            title: '숙소 복귀 & 투어비 현금 결제 → 저녁(씀모이가든) & 마사지',
-            descHtml: '투어 종료 후 기사님께 <strong>차량 요금 VND 현금 직접 결제</strong> & 하차 시 소지품 확인. 모래 씻고 휴식 뒤 <strong>씀모이가든</strong> 저녁 식사 및 전신 마사지.',
-            move: '숙소에서 그랩 7분',
+            title: '숙소 복귀 & 투어비 현금 결제 · 휴식',
+            descHtml: '투어 종료 후 기사님께 <strong>차량 요금 VND 현금 직접 결제</strong> & 하차 시 소지품 확인. 모래 씻어내고 객실에서 충분히 휴식.',
+            move: '빈펄 비치프런트 복귀', stops: []
+          },
+          {
+            id: 'd2-7', time: '18:00',
+            title: '저녁 식사 (씀모이가든)',
+            descHtml: '숙소에서 차로 7분 거리 <strong>씀모이가든</strong>에서 베트남 가정식·해산물 저녁 식사 (또는 한식/BBQ).',
+            move: '숙소에서 그랩 약 7분',
             stops: [
               { name: '씀모이가든', coords: [12.2440, 109.1890], q: 'Xom+Moi+Garden+Nha+Trang', focus: true, dashedBefore: true, chipLabel: '씀모이가든 위치 ↗' }
             ]
+          },
+          {
+            id: 'd2-8', time: '19:30',
+            title: '전신 마사지 & 숙소 복귀',
+            descHtml: '사막 투어 피로를 푸는 전신 마사지 (90분 추천) 후 숙소 복귀 및 휴식.',
+            move: '마사지 샵 → 숙소 · 그랩 약 5~10분', stops: []
           }
         ],
         3: [
@@ -2587,7 +2599,7 @@
       function saveSchedule(syncRemote) {
         const json = JSON.stringify(schedule);
         try { localStorage.setItem(SCHEDULE_KEY, json); } catch (e) {}
-        if (syncRemote !== false) TripSync.push({ scheduleV9Json: json });
+        if (syncRemote !== false) TripSync.push({ scheduleV10Json: json });
       }
 
       function updateToolsUI() {
